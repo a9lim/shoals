@@ -1,8 +1,8 @@
 # Roadmap
 
-What's next, in order, then the backlog and open questions. When an item is taken,
-its rules go into `docs/DESIGN.md` and the item leaves this file. Player-facing prose
-and the score are authored, and a9 ratifies them.
+What's next, in order, then the backlog and open questions. A built item's design
+moves into `docs/DESIGN.md` and the item leaves this file, so what's here is unbuilt.
+Player-facing prose and the score are a9's authored work, theirs to ratify.
 
 The direction: **know, commit, lose your grip, and an honest accounting.** The player
 gets data and owns the synthesis; the game never draws the conclusion. The core loop is
@@ -23,7 +23,7 @@ A demonstration and its dispute are built. The rest of the chain, in two rounds:
      influence where it is exercised: available capital, implementation delay,
      diminishing returns per channel, competing institutions, the opportunities offered.
    - Recalibrate the knife-edge on effective outcomes with matched-policy headless runs.
-   - Must hold: reserved resources can't be spent twice; conditions can't be met
+   - Its invariants: reserved resources can't be spent twice; conditions can't be met
      retroactively; every enacted commitment has an attributable channel.
 2. **Disclosure and the firm.**
    - Spending the edge, for any evidence the player holds: trade on it privately,
@@ -70,7 +70,7 @@ feasible.
 ## From the calibration round (2026-11-25), for a9
 
 The round recalibrated the midterm and the compute curve's demand magnitudes
-(DESIGN's Targets) and drafted three beats. These need a ruling first:
+(DESIGN's Targets) and drafted three beats. These wait on a9's ruling:
 
 - **Incident disclosure lags are an order of magnitude short.** In the 2026 public record
   (34 dated cases) the median from occurrence to public is about 90 days, in two
@@ -95,8 +95,8 @@ The round recalibrated the midterm and the compute curve's demand magnitudes
   push that nothing feeds. The real wave arrived with plans for independent-testing and
   liability bills and twenty-odd local data-center bans. Feeding it (a Farmer-Labor
   Congress as an evals push) would route the player's lobbying into the race through the
-  election, an undeclared player channel unless it passes the ledger gate. First decide
-  whether the election is world or channel.
+  election, an undeclared player channel unless it passes the ledger gate. The prior
+  question is whether the election is world or channel.
 - **The safety lab listed.** Anthropic went public at about $1.5tn (a trust names four of
   seven directors; 30-day implied vol in the mid-80s in its first week). We list the
   frontier lab and keep Polaris in private rounds. HCN's realized vol on bystander runs
@@ -137,6 +137,7 @@ The round recalibrated the midterm and the compute curve's demand magnitudes
   `ACT3_TUNING` and the standing orders' lock at R5 feel in play?
 - The reader's known limits (pre-claim cohorts misread within a day; V drifting
   predictably at about 0.027 a quarter) point to a nonlinear model class over the same
-  features. Take it when a round needs a tighter measuring stick.
-- The political pool: trim how often it leads the paper before deleting content.
+  features, worth taking when a round needs a tighter measuring stick.
+- The political pool leads the paper often; trimming how often is a lighter fix than
+  deleting content.
 - Further out: other seats on the same race (Treasury, Tan's newsroom, Halcyon's board).

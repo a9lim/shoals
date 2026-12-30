@@ -1,9 +1,9 @@
 # Shoals
 
 The AI race played from a derivatives desk, at a9l.im/shoals: the player trades
-Halcyon (HCN) stock, bonds, VXHCN futures and American options, and in Dynamic mode
-Consensus milestone binaries and Cambria compute futures, while a hidden race model ends
-each run in one of six families. The interface is *The Meridian Brief*, the firm's
+Halcyon (HCN) stock, bonds, VXHCN futures, American options, Consensus milestone
+binaries and Cambria compute futures, while a hidden race model ends each run in one of
+six families. The interface is *The Meridian Brief*, the firm's
 morning note. Vanilla ES modules, Canvas 2D, Web Audio. A submodule of the a9l.im
 repository; the root `AGENTS.md` covers the shared layer, design system, build and
 deployment.
@@ -23,19 +23,20 @@ node tools/race-mc.mjs [N]       # reports crossing medians, fizzle tail and fam
 node tools/reader-fit.mjs        # the reader's offline refit; needs NumPy/SciPy (shared venv)
 ```
 
-Quote the glob: Node 24 and older read a bare `tests/` as a module and fail. In the
-page, `shoalsReplayCheck()` replays the live journal in a module worker and compares
-states (replay is bit-exact only within one JS engine, so Node can't check Chrome), and
-`shoalsCounts()` reads the development-only interruption counters.
+The glob is quoted because Node 24 and older read a bare `tests/` as a module and fail.
+In the page, `shoalsReplayCheck()` replays the live journal in a module worker and
+compares states (replay is bit-exact only within one JS engine, so Node can't check
+Chrome), and `shoalsCounts()` reads the development-only interruption counters.
 
-**Test policy.** A check earns its place only where a failure would be silent:
+**Test policy.** The suite holds the checks whose failure would otherwise be silent:
 conservation, exactly-once settlement, public state only, determinism and replay,
-analytic oracles, structural invariants. One case per mechanism, seeded, the smallest
-N that isn't flaky; no snapshots of tuned values, no statistical bands, no greps.
+analytic oracles, structural invariants. Each mechanism has one seeded case at the
+smallest N that doesn't flake. It has no snapshots of tuned values (they fail on every
+retune), no statistical bands (they flake) and no greps (they pass on dead code).
 
 | File | Guards |
 |---|---|
-| `tests/run.test.mjs` | no ambient `Math.random`; seed + journal replay; isolation between runs; resume; Classic inert; one bystander choice per dispatch |
+| `tests/run.test.mjs` | no ambient `Math.random`; seed + journal replay; isolation between runs; resume; one bystander choice per dispatch |
 | `tests/books.test.mjs` | Consensus and compute settle once against independent truth; regime split and precedence; cash conserved |
 | `tests/belief.test.mjs` | the rule's ledger; B's pool; scoring against naive forms; properness; the reader-copier; V; impulse decay; reader laws |
 | `tests/public-state.test.mjs` | hidden-state corruption moves no quote, settlement, B or V; the record folds back from its rows; the chain's reports |
@@ -66,9 +67,10 @@ tools/             race-mc.mjs; the refit: reader-fit.mjs, reader-data.mjs, read
 - **A run is its seed, its journal and `RULES_VERSION`.** Every state-changing draw comes
   from `keyedRng(seed, name, ...keys)`, a stream per semantic slot (the price path by day
   and substep, an event's draws by its id and occurrence), so adding an event relabels
-  only the draws keyed on it. `randomSeed()` at a new run is the one ambient draw. Bump
-  `RULES_VERSION` on any change to what a journal replays to; saves under other rules
-  are retired.
+  only the draws keyed on it. `randomSeed()` at a new run is the one ambient draw.
+  Resume replays the journal headless, so a change to what it replays to without a
+  `RULES_VERSION` bump resumes old saves into a different run; saves under another
+  version are retired with a notice.
 - **Commands.** Everything the player does that changes state goes through `runCommand`
   (`trade`, `cancel`, `close`, `unwind`, `exercise`, `answer`, `forecast`, `standing`,
   `lobby`, `setting`), journaled at its position and carrying what it resolved to. Speed,
@@ -85,8 +87,8 @@ tools/             race-mc.mjs; the refit: reader-fit.mjs, reader-data.mjs, read
   reads the lock day's state. Nothing tests the order, and every later step reads what
   earlier ones wrote.
 - **Overlays.** Layer-3 and impulse overlays go on at `beginDay` and come off LIFO
-  before the close's work; `_midDayBaseline(fn)` wraps any sim-param change made while a
-  day is open, or the restore silently erases it.
+  before the close's work. A sim-param change made while a day is open goes through
+  `_midDayBaseline(fn)`; outside it, the restore silently erases the change.
 - **Reset.** `newRun` begins with `_resetRun`, which resets every module singleton;
   `resetRaceBridge()` runs there unconditionally, because the race is created after it
   and stale latches would throttle a fresh run.
@@ -97,13 +99,15 @@ tools/             race-mc.mjs; the refit: reader-fit.mjs, reader-data.mjs, read
   public views (`buildPublicView`, `buildComputePublicView`, the `world.ai` mirrors); the
   race page draws hidden tracks only after the run ends. A leak makes the market
   prescient with nothing on screen looking wrong.
-- **Determinism.** No state path draws `Math.random`; a new draw gets its own named
-  stream or `keyedRng` slot, and presentation draws from streams of its own, so a
-  display draw never moves the market.
-- **The race's ledger.** `advanceRace` writes `race.lastTransitions`; downstream systems
-  consume it and never diff state. The only capability mutations are `commitRelease`
-  and `commitTheft`; `setControlRegime` is the regime's sole writer and freezes the
-  books synchronously. Race steps take world facts as `advanceRace` inputs.
+- **Determinism.** No state path draws `Math.random`, since a draw outside a keyed
+  stream breaks journal replay. Each state draw has its own named stream or `keyedRng`
+  slot, and presentation draws from streams of its own, so a display draw never moves
+  the market.
+- **The race's ledger.** `advanceRace` writes `race.lastTransitions`, and downstream
+  systems read what changed from it rather than diffing state. The only capability
+  mutations are `commitRelease` and `commitTheft`; `setControlRegime` is the regime's
+  sole writer and freezes the books synchronously. Race steps take world facts as
+  `advanceRace` inputs.
 - **World mirrors** (`world.ai.controlRegime`, `reportingRegime`, `frontierRung`,
   `summitLive`, `fundLive`, `geopolitical.taiwanBlockade`) are absent from
   `WORLD_STATE_RANGES`, so no event effect can write them.
@@ -127,14 +131,16 @@ tools/             race-mc.mjs; the refit: reader-fit.mjs, reader-data.mjs, read
   which include reserved margin and net unpaid obligations. A frozen leg restricts the
   book rather than force-filling it.
 - **Refit couplings.** The listing base rates live only in `consensus.js` and equal B's
-  day-0 quote; re-derive them on a refit. The rule of thumb is frozen: changing it means
-  refitting.
+  day-0 quote, so a refit leaves them stale until they're re-derived. The rule of thumb
+  is frozen because the reader's legible heads were fit on its exact trajectory;
+  changing it means a refit.
 - **Pricing.** `unitPrice()` is the one valuation path; impact is an overlay on `sim.S`
   and never rewrites the path. The pricing functions take Heston variance `v`, not vol;
   `_priceCore` and `_pricePairCore` share the `_V` buffer, so a single price after a pair
   call overwrites the pair's call value.
 - **Authored voice work.** Player-facing prose (events, dispatches, epilogue slots) and
-  `src/audio.js` are ratified by a9; changes go through a9. Event text renders via
+  `src/audio.js` are the game's voice, a9's to ratify; a drafted change sits in place,
+  marked `PROSE: draft`, until a9 rules on it. Event text renders via
   `textContent` (literal typographic punctuation); `EPILOGUE_SLOTS` cells are HTML.
 - **Display.** Internal money is at $10,000 scale (`fmtDollar()` appends "k"). The
   accent is the one red, spent on losses and down moves; a short position is never red.

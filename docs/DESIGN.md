@@ -2,7 +2,7 @@
 
 What the code alone doesn't say: the stance the model is built to hold, the
 equations and targets it is calibrated against, the market and settlement rules,
-and the constraints that steer new work. Constants live in code (the `*_TUNING`
+and the guardrails new work is weighed against. Constants live in code (the `*_TUNING`
 objects and `config.js`); a retune is a design change, checked against
 [Targets](#targets).
 
@@ -40,10 +40,12 @@ you actually believe.
 
 ## Structure
 
-- **Modes.** Classic is the trading chassis alone (GBM + Merton + Heston equity,
-  Vasicek rates, CRR American options, VXHCN). Dynamic runs the race underneath it, for
-  1008 trading days (four years, 16 substeps a day).
-- **The desk.** A Dynamic run opens on one of four inherited books with a dated
+- **The run.** The race runs underneath a trading chassis (GBM + Merton + Heston
+  equity, Vasicek rates, CRR American options, VXHCN) for 1008 trading days (four
+  years, 16 substeps a day). Classic mode, the chassis alone under five fixed regimes,
+  was retired on 2026-12-30 as vestigial beside the race; the chassis kept Calm bull's
+  parameters, which the race had always run on, so earlier runs replay unchanged.
+- **The desk.** A run opens on one of four inherited books with a dated
   obligation (a redemption or a loan repayment), marked at day 0 with cash set so
   equity net of the obligation is the starting capital. Obligations are liabilities,
   met in cash; a shortfall is raised by a pro-rata forced sale at three times the
@@ -130,8 +132,9 @@ heat       = transient + floor (proliferation, thefts; ratchets) + strait overla
   the treaty's public beats; the public world inputs (strait tension, export-control and
   treaty stages). Never continuous capability, latent queues, τ, `S`, heat, truth
   records or insider tips.
-- **Refit** whenever a change moves the distribution of runs or the record's contents,
-  then re-derive the listing base rates (B's day-0 quote) and check `K_CRED`.
+- **Refits.** The reader is fit to the distribution of runs and the record's contents,
+  so a change to either leaves it fit to the old world until a refit. The listing base
+  rates (B's day-0 quote) and `K_CRED` both come out of the fit and move with it.
 - **Scoring.** At each lock the desk stores, per open rung R2–R4, the player's and the
   market's clamped [0.02, 0.98] probabilities for the coming quarter (a followed rung
   stores pP = pM). At the quarter's end each scores `Δ = ln(pP/pM)` if the rung certified,
@@ -146,7 +149,7 @@ heat       = transient + floor (proliferation, thefts; ratchets) + strait overla
 
 ## Markets and settlement
 
-**The story may break the market, but only through declared state, never through
+**The story can break the market, but only through declared state, never through
 hidden taxes.**
 
 - **Marks.** The authoritative process price (never displayed; settlement follows it);
@@ -154,7 +157,7 @@ hidden taxes.**
   loudly); book marks (`unitPrice`); model marks (the player's analytics, which Act III
   may hold stale while fills reprice fresh). Degradation is display-only: printed fills,
   settlements and margin calls are immutable.
-- **The valuation layer.** In Dynamic, HCN carries V = (1 − η)·V_legible + η·V_full,
+- **The valuation layer.** HCN carries V = (1 − η)·V_legible + η·V_full,
   each the survival-conditioned expected family mark under that reader's family head
   (family 3 gets no weight: the market prices only worlds that can pay). V is applied as a
   clamped gap at the close; the closeout marks HCN at spot·m_f/V_T.
@@ -252,26 +255,28 @@ the last two are measured on bystander headless runs.
 | Midterm (the postwar base rate) | the president's party loses the House ~78%, both chambers ~30%, gains ~7%; a 2026-sized wave (Federalist House in the mid-170s, Senate 44) in ~10% |
 | Compute curve (Polymarket's Ornn ladders, Nov 2026) | contango early in Act I; ~10% backwardation across the ladder by mid-R2, ~15% by R3; spot ~+35% a year through R2–R3 |
 
-**The knife-edge principle** is the guardrail: no outcome may be structurally
-inevitable in either direction. Every family occurs in at least 2% of runs, and at an
-act boundary no family's posterior exceeds 0.60; median |d| sits in [0.06, 0.15], with
-at least 40% of runs inside the player's maximum reachable |d_P|; the full reader's
-family head beats the prior's Brier by under 25% at day 350 and under 60% at day 700;
-no one-way ratchet makes its terminal state the attractor of most runs. Retune in this
-order: act boundaries (g0, r0, the ignition band), incident cadence, the knife-edge
-targets, the outcome table, and τ and `required` last, since they are the stance.
+**The knife-edge principle** is the guardrail: no outcome is structurally inevitable
+in either direction. Its targets: every family in at least 2% of runs; at an act
+boundary, no family's posterior above 0.60; median |d| in [0.06, 0.15], with at least
+40% of runs inside the player's maximum reachable |d_P|; the full reader's family head
+beating the prior's Brier by under 25% at day 350 and under 60% at day 700; no one-way
+ratchet whose terminal state attracts most runs. Retunes go in this order: act
+boundaries (g0, r0, the ignition band), incident cadence, the knife-edge targets, the
+outcome table, and τ and `required` last, since they are the stance.
 
 ## Names
 
 - **Real places and public institutions, fictional people, companies and parties**
   (Federalist / Farmer-Labor: real party names would read as partisan commentary).
-- Names sound like what the entities believe about themselves, never the author's
-  editorial; no real-company puns; model names version naturally ("Aleph 4.5").
+- Names sound like what the entities believe about themselves, not the author's
+  editorial; none puns on a real company, and model names version naturally
+  ("Aleph 4.5").
 - The slate: Meridian Capital (the player's fund), Halcyon (frontier lab; Aleph models;
   Project Fixedpoint, the recursion program), Zhaowei's Tianxia program (Shenzhen;
   Cangjie models, open weights), Polaris (Boulder; Holt models), Cambria (the chips,
   Hsinchu), Consensus (the prediction market), MarketWire (the Street's wire). HCN and
   VXHCN are Halcyon common and its vol index.
-- Dead names (VXPNT, PNTH, Serica and the other invented polities) appear nowhere.
+- Dead names (VXPNT, PNTH, Serica and the other invented polities) were replaced and
+  appear nowhere; a stray one is a continuity error.
 - People, places and products beyond these live in the authored event prose
   (`src/events/`) and the epilogue slots (`src/endings.js`).
