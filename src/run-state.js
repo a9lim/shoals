@@ -13,7 +13,6 @@
 
 import { Simulation } from './simulation.js';
 import { ExpiryManager } from './chain.js';
-import { DEFAULT_PRESET } from './config.js';
 import { portfolio, portfolioValue } from './portfolio.js';
 import { market, syncMarket } from './market.js';
 import { computeVXHCNSpot } from './pricing.js';
@@ -57,14 +56,13 @@ const _noop = () => {};
 export const NULL_SINK = Object.freeze(Object.fromEntries(SINK_METHODS.map(k => [k, _noop])));
 
 export const run = {
-    seed: 0,                 // the run seed: the race's in Dynamic, drawn by randomSeed() at a new run
-    preset: DEFAULT_PRESET,
+    seed: 0,                 // the run seed, and the race's: drawn by randomSeed() at a new run
     hand: true,              // the run began on the inherited desk (the bystander's does not)
     origin: 0,               // the sim day of Edition 1 (day 0 of the run)
     sim: new Simulation(),
     expiryMgr: new ExpiryManager(),
-    engine: null,            // EventEngine (null in Classic)
-    race: null,              // the hidden race (null in Classic)
+    engine: null,            // EventEngine (null before the first run)
+    race: null,              // the hidden race (null before the first run)
     dayOpen: false,          // between beginDay() and finalizeDay()
     gameOver: false,         // P6-3 DURABLE terminal latch; cleared only by a new run
     pendingEpilogue: null,   // P6-3: the last edition, shown once the resolution-day beat drains
@@ -143,13 +141,13 @@ export function recordImpact(day, direction, magnitude, context) {
 /** The run-relative day of the edition being traded (day 0 is Edition 1). */
 export function relDay() { return run.sim.day - run.origin; }
 
-/** The PUBLIC released frontier rung (world.ai mirror; 0 outside Dynamic modes).
+/** The PUBLIC released frontier rung (world.ai mirror; 0 before the first run).
  *  The same public act proxy `eta`, the base-rate scale, and the arc guards read
  *  -- never latent capability. */
 export function frontierRung() {
     return run.engine ? (run.engine.world.ai.frontierRung || 0) : 0;
 }
-/** The PUBLIC controlRegime (world.ai mirror; 'private' outside Dynamic modes). */
+/** The PUBLIC controlRegime (world.ai mirror; 'private' before the first run). */
 export function regime() {
     return run.engine ? (run.engine.world.ai.controlRegime || 'private') : 'private';
 }
@@ -157,7 +155,7 @@ export function regime() {
 export function latency() {
     return run.race ? orderLatency(frontierRung(), regime()) : { lag: 0, spreadMult: 1 };
 }
-/** True while the substep event lane is open (Dynamic and released R4+). */
+/** True while the substep event lane is open (released R4+). */
 export function laneLive() {
     return !!(run.engine && run.engine.substepLaneLive());
 }

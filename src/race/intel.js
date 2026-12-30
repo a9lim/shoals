@@ -41,8 +41,7 @@
 
    Pure / DOM-free -- headless-importable. Singleton
    mirroring belief.js / consensus.js / compute-market.js:
-   initIntel at Dynamic init/reset, deactivateIntel in
-   Classic.
+   initIntel at a run's init/reset.
    =================================================== */
 
 import { createRng, deriveSeed } from './rng.js';
@@ -80,12 +79,7 @@ export function resetIntel(race) {
     initIntel(race);
 }
 
-/** Classic mode: no intel channel. */
-export function deactivateIntel() {
-    _rng = null;
-}
-
-/** True while the intel channel is live (Dynamic modes). */
+/** True while the intel channel is live (once a run has begun). */
 export function intelActive() {
     return _rng !== null;
 }

@@ -5,7 +5,6 @@
    page's resume, the tests and the fit's worlds use it.
    =================================================== */
 
-import { DEFAULT_PRESET } from './config.js';
 import {
     run, newRun, beginDay, substep, tryClose, barrier, position, runCommand, journalHeader,
 } from './run.js';
@@ -107,14 +106,13 @@ function _answerUp(policy) {
  * position (`commands(pos, run)` returns a list, called at every rest point: after
  * each substep and between days) and an answer per dispatch (`answer(event, run)`
  * returns a choice index). The run stops when its last edition is handed over,
- * or between days once `until` run days have closed (a Classic run never ends by
- * itself). `hand` deals the inherited desk (default: the policy's, else true).
+ * or between days once `until` run days have closed. `hand` deals the inherited desk (default: the policy's, else true).
  * Returns the run's record: its header, journal, endpoint and digest trail.
  */
-export function runHeadless({ seed, preset = DEFAULT_PRESET, policy = BYSTANDER, hand, until = Infinity, digests = false } = {}) {
+export function runHeadless({ seed, policy = BYSTANDER, hand, until = Infinity, digests = false } = {}) {
     if (seed == null) throw new Error('a headless run names its seed');
     keepDigests(digests);
-    newRun({ preset, seed, hand: hand ?? policy.hand ?? true });
+    newRun({ seed, hand: hand ?? policy.hand ?? true });
     return drive(policy, until);
 }
 

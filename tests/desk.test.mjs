@@ -30,7 +30,7 @@ import { run, setSink, runInternals } from '../src/run.js';
 const near = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol;
 const P = book.portfolio;
 const sim = new Simulation();
-sim.reset(5);
+sim.reset();
 sim.prepopulate();
 const BOOT_DAY = sim.day;
 const em = new ExpiryManager();

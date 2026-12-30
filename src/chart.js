@@ -124,8 +124,8 @@ export class ChartRenderer {
        `_resetCore` -- a pending repaint generated while
        the strategy view was up is never consumed by
        draw(), so without this it could survive a
-       Dynamic->Classic reset and print one Act-III wrong
-       tick on a world that has no Act III.
+       reset and print one Act-III wrong tick at the
+       start of a new run, which is in Act I.
     ----------------------------------------------- */
     resetTransients() {
         Object.assign(this._lerp, {

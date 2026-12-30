@@ -32,9 +32,9 @@
    a shared mutable singleton; holding the reference would
    hold nothing).
 
-   Classic / non-Dynamic: the driver is never stepped, so
-   x = 0, d = 0, lag = 0, every latch passes truth through
-   and no RNG is drawn -- the whole surface is dead code.
+   While x is 0 (until the frontier drives it), d = 0,
+   lag = 0, every latch passes truth through and no RNG
+   is drawn.
 
    DOM-free (a leaf apart from the regime rank + the shared
    PRNG) so it runs headless.
@@ -122,7 +122,7 @@ export function act3Target(frontierRung, controlRegime) {
 /**
  * Advance the driver one trading day toward its target (~three trading weeks of
  * crossfade after each step: the world changes timbre the week the model ships,
- * not the second). Called ONCE per day-complete, Dynamic modes only. Returns x.
+ * not the second). Called ONCE per day-complete. Returns x.
  */
 export function stepAct3Driver(frontierRung, controlRegime) {
     const target = act3Target(frontierRung, controlRegime);
@@ -131,7 +131,7 @@ export function stepAct3Driver(frontierRung, controlRegime) {
     return _x;
 }
 
-/** The machine parameter x in [0,1] (0 in Classic, always). */
+/** The machine parameter x in [0,1] (0 until the frontier drives it). */
 export function machineIntensity() { return _x; }
 
 /** The degradation projection d = max(0, (x - knee)/(1 - knee)), in [0,1]. */

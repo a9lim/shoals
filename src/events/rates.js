@@ -25,9 +25,9 @@
 
    Category 'rates' is Poisson-EXCLUDED (events.js) -- fired
    from the race bridge on the released-rung rise edge only
-   (rise-edge, never hold, never same-day replay). Classic mode:
-   no race, no bridge, never fires -- Act I (R1) is bit-identical
-   because nothing has risen yet.
+   (rise-edge, never hold, never same-day replay). Act I (R1)
+   is bit-identical to the chassis alone because nothing has
+   risen yet.
 
    PROSE: final (coordinator-written, 2026-09-08). Token-free.
    The bridge rotates the pool deterministically per fire, so

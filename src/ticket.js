@@ -16,8 +16,7 @@
 
    The figure prices the book at a horizon over HCN
    moves, one line per scenario row: how far the race
-   gets (in Classic, where there is no race, how
-   volatility goes). The grid is its table. "Include my
+   gets (with no race yet, how volatility goes). The grid is its table. "Include my
    book" folds the live positions in, marked from today.
 
    The scenario model is the display's, not the engine's:

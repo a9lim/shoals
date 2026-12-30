@@ -14,7 +14,7 @@ self.onmessage = (e) => {
     const { header, journal, endpoint } = e.data;
     try {
         keepDigests(true);
-        newRun({ preset: header.preset, seed: header.seed, hand: header.hand });
+        newRun({ seed: header.seed, hand: header.hand });
         replayTo(journal, endpoint);
         self.postMessage({ ok: true, digests: run.digests });
     } catch (err) {

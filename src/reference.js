@@ -846,9 +846,8 @@ at fixed distances (a calendar) when they don&rsquo;t.</p>
         title: 'The ticket’s figure',
         body: `
 <p>Under the ticket, the figure prices its legs at a horizon across HCN moves from
-$-40\%$ to $+40\%$. Each line is one scenario row: in the Dynamic regime, how far the
-race gets (no new rung, solid; one rung further, dashed; two, dotted); in a Classic regime,
-how volatility goes (as now, falling, rising). The area between the first line and zero is
+$-40\%$ to $+40\%$. Each line is one scenario row, how far the race gets (no new rung,
+solid; one rung further, dashed; two, dotted). The area between the first line and zero is
 shaded viridian where it gains and red where it loses; ticks on the zero line are its
 breakevens, labelled with HCN&rsquo;s price.</p>
 
@@ -1277,7 +1276,7 @@ hard-to-borrow, volatile stocks command higher borrow fees.</li>
 </ul>
 
 <h3>Event shocks</h3>
-<p>Dynamic regime events (like short squeezes) can spike the borrow spread,
+<p>Events (like short squeezes) can spike the borrow spread,
 dramatically increasing the cost of short positions. A borrow spread of $k = 3$
 with 30% vol and 4% rate gives a daily charge of
 $(0.04 + 3 \\times 0.30)/252 \\approx 0.38\\%$ of notional per day.</p>
@@ -1346,7 +1345,8 @@ via the borrow cost formula. Your equity must stay above the maintenance margin
 requirement, or a margin call is triggered.</p>
 
 <h3>Starting capital</h3>
-<p>The simulation starts with $\\$10{,}000$ in cash. This resets on preset change.</p>
+<p>A run opens on the desk you inherit, sized so its equity, net of what it owes, is
+$\\$10{,}000$. A new run deals a new desk.</p>
 `,
     },
 
@@ -1428,39 +1428,6 @@ Individual position borrow costs are tracked and reported on the epilogue scorec
 `,
     },
 
-    // -----------------------------------------------------------------------
-    // Settings / Regime
-    // -----------------------------------------------------------------------
-
-    regime: {
-        title: 'Market regime',
-        body: `
-<p>Presets that configure all simulation parameters at once, creating different
-market environments. Changing the preset resets the simulation and portfolio.</p>
-
-<h3>Static presets</h3>
-<table style="width:100%;border-collapse:collapse;margin:12px 0">
-<tr><th style="text-align:left;padding:4px 8px">Preset</th><th style="text-align:left;padding:4px 8px">$\\mu$</th><th style="text-align:left;padding:4px 8px">$\\theta$</th><th style="text-align:left;padding:4px 8px">$\\lambda$</th><th style="text-align:left;padding:4px 8px">$b$</th><th style="text-align:left;padding:4px 8px">Character</th></tr>
-<tr><td style="padding:4px 8px">Calm bull</td><td style="padding:4px 8px">0.08</td><td style="padding:4px 8px">0.04</td><td style="padding:4px 8px">0.5</td><td style="padding:4px 8px">4%</td><td style="padding:4px 8px">Steady uptrend, low vol</td></tr>
-<tr><td style="padding:4px 8px">Sideways</td><td style="padding:4px 8px">0.02</td><td style="padding:4px 8px">0.06</td><td style="padding:4px 8px">1.0</td><td style="padding:4px 8px">3%</td><td style="padding:4px 8px">Range-bound, moderate vol</td></tr>
-<tr><td style="padding:4px 8px">Volatile</td><td style="padding:4px 8px">0.05</td><td style="padding:4px 8px">0.12</td><td style="padding:4px 8px">3.0</td><td style="padding:4px 8px">4%</td><td style="padding:4px 8px">Big swings, frequent jumps</td></tr>
-<tr><td style="padding:4px 8px">Crisis</td><td style="padding:4px 8px">$-0.15$</td><td style="padding:4px 8px">0.25</td><td style="padding:4px 8px">8.0</td><td style="padding:4px 8px">1%</td><td style="padding:4px 8px">Bear market, extreme vol</td></tr>
-<tr><td style="padding:4px 8px">Rate hike</td><td style="padding:4px 8px">0.04</td><td style="padding:4px 8px">0.06</td><td style="padding:4px 8px">1.0</td><td style="padding:4px 8px">8%</td><td style="padding:4px 8px">High rates, moderate vol</td></tr>
-</table>
-
-<h3>Dynamic preset</h3>
-<p>The Dynamic preset adds a narrative event engine. It draws from a registry of more than
-400 authored events via weighted random selection, and events shift simulation parameters,
-creating evolving market conditions.</p>
-<p>In dynamic mode, parameters change over time as events fire &mdash; the initial preset
-values are just the starting point.</p>
-
-<h3>Advanced parameters</h3>
-<p>Click &ldquo;Advanced parameters&rdquo; to manually adjust individual model parameters.
-Changes take effect immediately but will be overwritten if you switch presets.</p>
-`,
-    },
-
     riskFreeRate: {
         title: 'Risk-free rate',
         body: `
@@ -1485,7 +1452,7 @@ borrow costs to zero, but they do reduce the base component.</li>
 </ul>
 
 <h3>Event effects</h3>
-<p>In dynamic mode, Fed events directly shift the rate parameters $a$, $b$, and
+<p>Fed events directly shift the rate parameters $a$, $b$, and
 $\\sigma_R$. A hawkish Fed raises $b$ (pulling rates up); a dovish Fed lowers it.</p>
 `,
     },
@@ -1525,13 +1492,13 @@ political events to profit from vol expansion.</li>
     },
 
     // -----------------------------------------------------------------------
-    // Dynamic Regime Topics
+    // Event topics
     // -----------------------------------------------------------------------
 
     events: {
         title: 'Event engine',
         body: `
-<p>The Dynamic preset generates narrative market events that shift simulation
+<p>The event engine generates narrative market events that shift simulation
 parameters in real time, creating evolving market conditions and storylines.</p>
 
 <h3>Scheduling</h3>

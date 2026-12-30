@@ -1,6 +1,6 @@
 /* ===================================================
-   config.js -- Named constants and preset definitions
-   for the Shoals trading simulator.
+   config.js -- Named constants for the Shoals trading
+   simulator.
    =================================================== */
 
 // -- The rules a journal replays under --
@@ -110,15 +110,8 @@ export const CHART_BODY_RATIO = 0.6;       // fraction of slot that is candle bo
 export const CHART_LEFT_MARGIN = 80;       // left margin for camera positioning (CSS px)
 export const CHART_RIGHT_MARGIN = 120;    // fixed right margin for autoscroll (CSS px)
 
-// -- Presets --
-const _CALM_BULL = { name: 'Calm bull', mu: 0.48, theta: 0.06, kappa: 2.5, xi: 0.4, rho: -0.6, lambda: 0.6, muJ: -0.02, sigmaJ: 0.04, a: 0.5, b: 0.04, sigmaR: 0.005, borrowSpread: 0.5, q: 0.005 };
-
-export const PRESETS = [
-    _CALM_BULL,
-    { name: 'Sideways', mu: 0.12, theta: 0.08, kappa: 2.0, xi: 0.45, rho: -0.6, lambda: 1.0, muJ: -0.01, sigmaJ: 0.04, a: 0.5, b: 0.04, sigmaR: 0.008, borrowSpread: 0.5, q: 0.003 },
-    { name: 'Volatile', mu: 0.35, theta: 0.15, kappa: 1.5, xi: 0.7, rho: -0.75, lambda: 3.0, muJ: -0.03, sigmaJ: 0.07, a: 0.3, b: 0.05, sigmaR: 0.012, borrowSpread: 0.5, q: 0.0 },
-    { name: 'Crisis', mu: -0.20, theta: 0.30, kappa: 0.4, xi: 0.9, rho: -0.85, lambda: 10.0, muJ: -0.10, sigmaJ: 0.12, a: 0.2, b: 0.01, sigmaR: 0.025, borrowSpread: 1.0, q: 0.0 },
-    { name: 'Rate hike', mu: 0.20, theta: 0.10, kappa: 2.0, xi: 0.5, rho: -0.65, lambda: 1.5, muJ: -0.02, sigmaJ: 0.05, a: 1.0, b: 0.08, sigmaR: 0.015, borrowSpread: 0.8, q: 0.003 },
-    { ..._CALM_BULL, name: 'Dynamic' },
-];
-export const DEFAULT_PRESET = 5;
+// -- The chassis --
+// The price, volatility and rate processes' parameters at the start of a run;
+// events move them from here (once the 'Calm bull' regime of the trading-only
+// prototype, whose other four regimes were retired with it on 2026-12-30).
+export const CHASSIS = Object.freeze({ mu: 0.48, theta: 0.06, kappa: 2.5, xi: 0.4, rho: -0.6, lambda: 0.6, muJ: -0.02, sigmaJ: 0.04, a: 0.5, b: 0.04, sigmaR: 0.005, borrowSpread: 0.5, q: 0.005 });

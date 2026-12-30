@@ -2,12 +2,12 @@
 name: Shoals
 title: Shoals — Trading the AI Race
 description: Trade stock, bonds, VXHCN volatility futures, American options, and AI-milestone binaries through the last years of the race — stochastic pricing, a hidden capability model, and six ways it ends.
-updated: 2026-11-25
+updated: 2026-12-30
 ---
 
 # Shoals — Trading the AI Race
 
-Shoals is a derivatives trading game set in the last years of the AI race. The player runs a book at Meridian Capital while three labs (Halcyon, Polaris, and China's Tianxia) climb toward transformative capability, and the market prices what it can see of that race. Five fixed market regimes teach the pricing on their own; the Dynamic mode adds the race, its milestone and compute markets, and a branching institutional narrative that ends in one of six terminal families.
+Shoals is a derivatives trading game set in the last years of the AI race. The player runs a book at Meridian Capital while three labs (Halcyon, Polaris, and China's Tianxia) climb toward transformative capability. The market prices what it can see of that race, in the stock and in milestone and compute markets, while a branching institutional narrative runs toward one of six terminal families.
 
 ## The Brief
 
@@ -23,11 +23,11 @@ The Race page is for knowing. It follows Epoch's Capabilities Index: every publi
 
 The Race page is also where the player states a timeline. Each rung follows the market until the player draws on it; from then on the player's distribution is drawn in ink over Consensus's and holds where they left it while the market moves. Its median is a bead that drags along the rung (up and down to tighten or loosen it), and the chance it lands this term a square on a gauge at the term's end, by pointer or keyboard; Delete returns a rung to the market. The desk records the forecast as each quarter opens, without asking, and at the quarter's close the player's probabilities and the market's are scored by log-likelihood against the rungs that certified and the quarters that passed quietly. A rung left to the market scores nothing. Credibility is the player's demonstrated edge over the market, and it opens the firm's memo, the fund's agency and a seat in the room.
 
-Meridian, the fourth page, keeps the accounts: the player's forecast record and scored quarters, the predecessor's handover, their standing with the firm and with Washington, standing orders and convictions, the two chambers as seat bars, regulations, government affairs, the almanac and the settings. The almanac keeps every Dynamic run in the browser: the cumulative forecast score beside a reference reader's on the same worlds, a reliability diagram of the player's stated quarter probabilities, and the families seen beside the baseline measured with no player in the world.
+Meridian, the fourth page, keeps the accounts: the player's forecast record and scored quarters, the predecessor's handover, their standing with the firm and with Washington, standing orders and convictions, the two chambers as seat bars, regulations, government affairs, the almanac and the settings. The almanac keeps every run in the browser: the cumulative forecast score beside a reference reader's on the same worlds, a reliability diagram of the player's stated quarter probabilities, and the families seen beside the baseline measured with no player in the world.
 
 ## The Inherited Desk
 
-A Dynamic run opens on a book someone else built. The player takes over from a portfolio manager who has left Meridian, one of four hands dealt by the run's seed: a levered HCN long with a redemption due before its catalyst, a hedged book whose puts expire at the first quarter's end, a large VXHCN futures position that trades thin, or a short on Consensus's far rungs beside long bonds. The predecessor's handover memo leads the first edition, with two archived reports beneath it. The book is marked at the opening and measured from the takeover. Each hand carries a dated obligation, a redemption or a loan repayment, that is met in cash: if the cash won't cover it five sessions out, a notice pauses the desk, and if it is still short on the day, operations sells a slice of every long position at three times the spread. Classic regimes start on cash.
+A run opens on a book someone else built. The player takes over from a portfolio manager who has left Meridian, one of four hands dealt by the run's seed: a levered HCN long with a redemption due before its catalyst, a hedged book whose puts expire at the first quarter's end, a large VXHCN futures position that trades thin, or a short on Consensus's far rungs beside long bonds. The predecessor's handover memo leads the first edition, with two archived reports beneath it. The book is marked at the opening and measured from the takeover. Each hand carries a dated obligation, a redemption or a loan repayment, that is met in cash: if the cash won't cover it five sessions out, a notice pauses the desk, and if it is still short on the day, operations sells a slice of every long position at three times the spread.
 
 ## Pricing Models
 
@@ -43,13 +43,13 @@ The ticket builds spreads, straddles, strangles, condors, butterflies, and custo
 
 ## Instruments and Portfolio
 
-The trading surface includes HCN stock, bonds, VXHCN volatility futures, and American options; Dynamic mode adds Consensus milestone binaries and Cambria compute futures. It also adds the primary market. Halcyon sells new stock when it raises for compute, and Polaris, the safety lab, raises private rounds. A Polaris stake is marked at the last round, cannot be sold before the race ends, and settles by what became of Polaris.
+The trading surface includes HCN stock, bonds, VXHCN volatility futures, American options, Consensus milestone binaries and Cambria compute futures, and the primary market. Halcyon sells new stock when it raises for compute, and Polaris, the safety lab, raises private rounds. A Polaris stake is marked at the last round, cannot be sold before the race ends, and settles by what became of Polaris.
 
-In Dynamic mode HCN's price also carries the market's valuation of the race, taken conditional on survival. The market weighs the worlds in which its claims can be paid, so it reprices on certifications, claims and rival releases as overnight gaps, and gives the outcomes in which no one is left to collect no weight at all. Positions share cash, margin, realized and unrealized P&L, Greeks, and price impact. Instrument-specific square-root impact overlays decay with cumulative volume; option market-maker rehedging adds stock flow, while very large gross exposure can temporarily shift selected process parameters.
+HCN's price also carries the market's valuation of the race, taken conditional on survival. The market weighs the worlds in which its claims can be paid, so it reprices on certifications, claims and rival releases as overnight gaps, and gives the outcomes in which no one is left to collect no weight at all. Positions share cash, margin, realized and unrealized P&L, Greeks, and price impact. Instrument-specific square-root impact overlays decay with cumulative volume; option market-maker rehedging adds stock flow, while very large gross exposure can temporarily shift selected process parameters.
 
 ## Institutional Narrative
 
-Shoals is also a branching institutional simulation. A domain-organized event graph connects firm decisions, regulators, the Federal Reserve, counterparties, media, Congress and the two parties, the labs, and foreign governments. Choices change world state, unlock or foreclose later events, and move eight standing dimensions: firm standing, regulatory exposure, federalist support, farmer and labor support, media trust, Fed relations, safety-network trust, and lab relations. Eighteen permanent traits and six dynamic tags make the consequences of earlier choices visible in later scenes. In Dynamic mode, a hidden AI-race model (three labs on a capability ladder, incidents that surface only on detection, weight thefts, and a ratcheting government control regime) runs beneath the market and drives much of the event graph.
+Shoals is also a branching institutional simulation. A domain-organized event graph connects firm decisions, regulators, the Federal Reserve, counterparties, media, Congress and the two parties, the labs, and foreign governments. Choices change world state, unlock or foreclose later events, and move eight standing dimensions: firm standing, regulatory exposure, federalist support, farmer and labor support, media trust, Fed relations, safety-network trust, and lab relations. Eighteen permanent traits and six dynamic tags make the consequences of earlier choices visible in later scenes. A hidden AI-race model (three labs on a capability ladder, incidents that surface only on detection, weight thefts, and a ratcheting government control regime) runs beneath the market and drives much of the event graph.
 
 ## Policy and Endings
 

@@ -12,7 +12,7 @@ import { initComputeMarket, finalizeComputeTerminal } from '../src/race/compute-
 import { hcnTerminalMark, closeoutPosition, closeoutBook, closeoutUnitValue, CLOSEOUT_TUNING } from '../src/race/closeout.js';
 import { familyMarks } from '../src/race/valuation.js';
 import { privateTerminalMultiple, initRounds, recordPrimaryAllocation, primaryInputs } from '../src/race/rounds.js';
-import { ledger, resetLedger, deactivateLedger, freezeLedger, appendLedger, ledgerTotals, ledgerEntries, applyRaceEffects } from '../src/race/ledger.js';
+import { ledger, resetLedger, freezeLedger, appendLedger, ledgerTotals, ledgerEntries, applyRaceEffects } from '../src/race/ledger.js';
 import { resetCoupling, stepCoupling, couplingAttribution, COUPLING_TUNING } from '../src/race/coupling.js';
 import { initBelief, credibility } from '../src/race/belief.js';
 import * as book from '../src/portfolio.js';
@@ -194,9 +194,6 @@ test('the ledger reconstructs its totals, drops empty rows, and gates every play
     assert.equal(JSON.stringify(race), frozen, 'a race effect landed after the latch');
     initRounds(createRaceState(1));
     assert.equal(recordPrimaryAllocation('late', 210, 100, 1000), null);
-    deactivateLedger();
-    applyRaceEffects(race, [{ dial: 'S', lab: 'halcyon', amount: 0.05 }], 'classic', 5);
-    assert.equal(JSON.stringify(race), frozen);
 });
 
 test('the coupling\'s attribution partitions the clipped dC across its sources exactly once', () => {

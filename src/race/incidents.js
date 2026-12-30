@@ -426,7 +426,7 @@ export const LEAK_FORCED_MEAN_LAG = 4;
  * verb working). Physical race dials are untouched either way. Returns the
  * detection-relevant summary { id, source, severity, cls, forced, alreadyDetected }
  * so the caller can fold `B` without reading latent state itself, or null if the
- * id is unknown (a stale popup, or Classic mode).
+ * id is unknown (a stale popup).
  *
  * @param {object} race        race state
  * @param {string} incidentId  the latent incident id (`_tipIncidentId`)

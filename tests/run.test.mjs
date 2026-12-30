@@ -88,19 +88,18 @@ const SCRIPTED = Object.freeze({
 function replayRecord(rec) {
     keepDigests(true);
     quiet(() => {
-        newRun({ preset: rec.header.preset, seed: rec.header.seed, hand: rec.header.hand ?? true });
+        newRun({ seed: rec.header.seed, hand: rec.header.hand ?? true });
         replayTo(clone(rec.journal), rec.endpoint);
     });
     return trail(run.digests);
 }
 
-test('no state path draws Math.random: Dynamic, Classic and scripted runs complete with it throwing', () => {
+test('no state path draws Math.random: bystander and scripted runs complete with it throwing', () => {
     const real = Math.random;
     Math.random = () => { throw new Error('ambient Math.random in a run'); };
     try {
         quiet(() => {
             runHeadless({ seed: SEED, policy: BYSTANDER });
-            runHeadless({ seed: SEED, preset: 0, policy: BYSTANDER, until: 252 });
             runHeadless({ seed: SEED + 1, policy: SCRIPTED, until: 60 });
         });
     } finally { Math.random = real; }
@@ -127,11 +126,9 @@ test('a seed and a journal: determinism, the round trip and a loud divergence', 
 });
 
 // A reset that missed a module shows here before a player meets it on Restart.
-test('isolation: runs A, B, A and Dynamic, Classic, Dynamic reproduce A', () => {
+test('isolation: runs A, B, A reproduce A', () => {
     const A = trail(quiet(() => runHeadless({ seed: SEED + 11, policy: BYSTANDER, until: 300, digests: true })).digests);
     quiet(() => runHeadless({ seed: SEED + 22, policy: SCRIPTED, until: 200, digests: true }));
-    assert.deepEqual(trail(quiet(() => runHeadless({ seed: SEED + 11, policy: BYSTANDER, until: 300, digests: true })).digests), A);
-    quiet(() => runHeadless({ seed: SEED + 11, preset: 0, policy: SCRIPTED, until: 100, digests: true }));
     assert.deepEqual(trail(quiet(() => runHeadless({ seed: SEED + 11, policy: BYSTANDER, until: 300, digests: true })).digests), A);
 });
 
@@ -142,19 +139,11 @@ test('resume: replaying a save to its endpoint and continuing matches the uninte
     assert.equal(save.endpoint.phase, 'between');
     keepDigests(true);
     quiet(() => {
-        newRun({ preset: save.header.preset, seed: save.header.seed, hand: save.header.hand });
+        newRun({ seed: save.header.seed, hand: save.header.hand });
         replayTo(save.journal, save.endpoint);
         drive(SCRIPTED, 90);
     });
     assert.deepEqual(trail(run.digests), full);
-});
-
-test('Classic stays inert: no engine, race, books, belief, dispatch or forecast', () => {
-    quiet(() => runHeadless({ seed: SEED + 3, preset: 0, policy: SCRIPTED, until: 120 }));
-    assert.equal(run.engine, null);
-    assert.equal(run.race, null);
-    assert.ok(!consensus.active && !computeMarket.active && !belief.active);
-    assert.ok(!run.journal.some(e => e.cmd.kind === 'answer' || e.cmd.kind === 'forecast'));
 });
 
 // Headless runs (the engine worlds, the bystander) answer every dispatch with the

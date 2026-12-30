@@ -5,8 +5,8 @@
    Converts each completed day's `race.lastTransitions`
    (the phase-1 ledger) into fired narrative events through
    the standard EventEngine path (`_fireEvent`). Runs in the
-   daily pipeline right after `advanceRace`, Dynamic modes
-   only, guarded like everything else. It CONSUMES the
+   daily pipeline right after `advanceRace`, guarded like
+   everything else. It CONSUMES the
    ledger -- it never state-diffs the race machine.
 
    This is the generalized successor of the dead
@@ -255,8 +255,7 @@ function bridgeReleases(tr, emit) {
 // crossed at t=0 on every track, so Act I fires nothing and stays bit-identical);
 // after that, one fire per rung STEP (a two-rung jump in a day fires twice), so a
 // run's total is at most 4 (R1->R2 ... R4->R5). A hold fires nothing; a same-day
-// replay fires nothing (the latch already moved). Classic mode never calls the
-// bridge, so the channel is inert there by construction.
+// replay fires nothing (the latch already moved).
 //
 // LIVE-SNAPSHOT ARGUMENT (review fix, 2026-09-08): `checkResolution` runs BEFORE
 // this pass in main.js and its day-1008 timeout path EXTRAPOLATES the race
@@ -495,7 +494,7 @@ function bridgeThefts(tr, emit, race) {
  * Returns { fired, popups, capexWaves }; the count couples actual capex fires to
  * primary issuance without inferring event identity from a headline log entry.
  *
- * @param {EventEngine} engine   the active event engine (Dynamic modes)
+ * @param {EventEngine} engine   the active event engine
  * @param {object} race          race state; reads race.lastTransitions
  * @param {object} sim           simulation (param deltas apply here)
  * @param {number} day           current day

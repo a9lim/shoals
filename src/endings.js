@@ -475,7 +475,7 @@ function _financialScorecard(sim, portfolio, closeout) {
     if (!sim || !portfolio) return '';
     // Post-closeout equity is cash: the closeout converted every valued position and
     // paid every unpaid obligation out of it. Fall back to the
-    // mark-to-market equity, net of obligations, when the closeout is absent (Classic).
+    // mark-to-market equity, net of obligations, when the closeout is absent.
     const equity = closeout ? portfolio.cash : _computeEquity(portfolio, sim);
     const totalPnl = equity - INITIAL_CAPITAL;
     const pnlPct = totalPnl / INITIAL_CAPITAL;

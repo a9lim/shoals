@@ -62,7 +62,7 @@ export function computeValuation(race) {
 // must reach the tape on later days and stay in the terminal reconciliation.
 let _previous = null;
 
-/** Initialize after belief on day 0. Null race is the inert Classic path. */
+/** Initialize after belief on day 0. A null race leaves valuation inert. */
 export function initValuation(race) {
     _previous = race ? computeValuation(race) : null;
     return _previous;

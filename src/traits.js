@@ -190,8 +190,8 @@ const TRAITS = [
     // (ctx.everLocked), tip verbs, and lobbying flags -- NEVER latent race state
     // (tau / C / S / heat). Effects are deliberately `{}` for now (UNRATIFIED --
     // the content rounds wire their gameplay hooks); they surface as convictions
-    // and gate the new arcs' narrative. Dormant in Classic (no belief -> everLocked
-    // false, beliefPilled defaults), so Classic behavior is untouched.
+    // and gate the new arcs' narrative. Dormant until the player locks a forecast
+    // (everLocked false, beliefPilled defaults).
     {
         id: 'agi_pilled',
         name: 'AGI-pilled',

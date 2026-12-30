@@ -121,8 +121,8 @@ export function stepControlSignals(race, tr) {
  *
  * `exo` (all optional, default absent) carries the lobbying / election nudges the
  * content layer feeds: { supervisionPush, evalsPush, mobilizationPush,
- * nationalizationPush, classificationPush, hawkishElection }. Headless (harness /
- * Classic) passes none, so reachability is driven purely by endogenous signals.
+ * nationalizationPush, classificationPush, hawkishElection }. A headless harness
+ * passes none, so reachability is driven purely by endogenous signals.
  *
  * @param {object} race     race state
  * @param {number} heatNow  heatValue(race.heat) (passed in to avoid a race-state import cycle)

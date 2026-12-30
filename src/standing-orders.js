@@ -59,8 +59,8 @@
    the whole engine runs headless. Mutable module singleton, reset by
    `resetStandingOrders()` -- mirrors act3.js / price-impact.js.
    Draws NO randomness: standing orders are deterministic
-   consequences of public state, so Classic (never evaluated at
-   all) stays byte-identical.
+   consequences of public state, so arming one never moves
+   the market's streams.
    =================================================== */
 
 import {
@@ -179,8 +179,8 @@ export function standingOrdersFrozen() { return _frozen; }
 
 /**
  * Sync the panel gates to the PUBLIC released frontier rung. Called once per
- * completed trading day, from `_onDayComplete`'s Dynamic-only block -- and from
- * nowhere else: preset load and reset clear the gates through
+ * completed trading day, from `_onDayComplete`'s race block -- and from
+ * nowhere else: a new run clears the gates through
  * `resetStandingOrders` instead, which leaves a fresh run locked out until its
  * first R3 day. Unlock is sticky, and the lock LATCHES: the rung is monotone in
  * practice, but a latch makes the promise ("locked for the run") independent of

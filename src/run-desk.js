@@ -429,7 +429,7 @@ function _reportStanding(reports) {
     run.sink.book();
 }
 
-/** Day-boundary standing orders (rules a / b / d). Dynamic modes only, and never
+/** Day-boundary standing orders (rules a / b / d). Never
  *  after the terminal latch. Evaluated once the day's race ledger, settlements
  *  and quote refresh are final: (a) sees today's detections, (d) sees the
  *  certified world at live quotes. Reads the PUBLIC blockade mirror. */

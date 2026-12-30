@@ -85,7 +85,7 @@ const BLOCKADE_DURATION_MAX = 120;
  *  compute-market.js re-exports it via this module so the compute curve and the
  *  blockade hazard read tension identically. Reads ONLY public geopolitical
  *  facts (chinaRelations, tradeWarStage), never hidden race truth. A null `geo`
- *  (headless / Classic / calm) reads as tension 0. */
+ *  (headless / calm) reads as tension 0. */
 export function straitTension(geo) {
     if (!geo) return 0;
     const china = clamp(-(geo.chinaRelations || 0) / 3, 0, 1);   // worse relations -> higher tension

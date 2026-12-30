@@ -151,8 +151,8 @@ export class EventEngine {
         this.world = createWorldState();
 
         // P6-2: race-state reference for the non-popup raceEffects chokepoint.
-        // Attached by reference by main.js in Dynamic modes (the eventEngine.world
-        // .factions pattern); null outside Dynamic modes, so the chokepoint is inert.
+        // Attached by reference by the run at its start (the eventEngine.world
+        // .factions pattern); null until then, so the chokepoint is inert.
         this.race = null;
 
         // Boredom tracking
@@ -162,13 +162,13 @@ export class EventEngine {
         this._randomCooldown = 0;
 
         // Day-level base-rate multiplier (phase 5a). 1 = current constant rate
-        // (Act I / Classic); main.js raises it with the released frontier rung.
+        // (Act I); main.js raises it with the released frontier rung.
         this._baseRateScale = 1;
 
         // P7-1 substep lane. When on, the DISCRETIONARY pass keeps its day-level
         // accept/cooldown arithmetic but the drawn beat arrives at a uniform
-        // substep instead of at the day boundary (see setSubstepLane). Off in
-        // Classic and through released R3.
+        // substep instead of at the day boundary (see setSubstepLane). Off
+        // through released R3.
         this._substepLane = false;
         this._substepArrival = null;    // { event, day, substep }
 
@@ -218,7 +218,7 @@ export class EventEngine {
         const empty = { fired: [], popups: [] };
 
         // P7-1: drop a lane arrival whose day never traded its substeps (a mid-day
-        // preset switch / reset). Normal days always consume or expire theirs.
+        // reset). Normal days always consume or expire theirs.
         if (this._substepArrival && this._substepArrival.day < day) this._substepArrival = null;
 
         // Epilogue already fired -- no more events
@@ -308,7 +308,7 @@ export class EventEngine {
      * steps 3-4 so the day lane and the substep lane share ONE cadence. The base
      * rate + cooldown both scale with the released frontier (phase 5a): higher
      * accept probability and shorter cooldown late-game compress the discretionary
-     * cadence. At scale 1 (Act I / Classic) this is bit-identical to the old
+     * cadence. At scale 1 (Act I) this is bit-identical to the old
      * constant rate. The accept probability is capped so it can never
      * certainty-fire. Returns the drawn event, or null.
      */
@@ -336,7 +336,7 @@ export class EventEngine {
     /**
      * Turn the substep lane on/off (P7-1). main.js sets it each completed day from
      * the PUBLIC released-frontier mirror -- the same driver the base-rate scale
-     * reads -- so the lane opens at released R4 and is off in Classic. Only the
+     * reads -- so the lane opens at released R4. Only the
      * DISCRETIONARY pass moves: pulses, one-shots, followups, portfolio triggers,
      * and every bridge/ledger-fired race beat stay at day-complete, because
      * transitions are computed at day boundaries and firing them mid-day would
@@ -484,8 +484,8 @@ export class EventEngine {
     }
 
     /** Set the day-level base-rate multiplier (phase 5a). main.js derives it from
-     *  the released frontier rung via eventBaseRateScale each completed day; 1 in
-     *  Classic (no race) keeps the prototype cadence exactly. */
+     *  the released frontier rung via eventBaseRateScale each completed day; 1
+     *  keeps the prototype's cadence exactly. */
     setBaseRateScale(scale) {
         this._baseRateScale = (typeof scale === 'number' && scale > 0) ? scale : 1;
     }
@@ -576,7 +576,7 @@ export class EventEngine {
         // hand the selected pool to the RNG-free collapse below. The read is
         // NARRATIVE-ONLY (no B fold, no race mutation, no faction shift) and comes
         // from intel.js's own module stream, OUTSIDE race.streams, so it cannot
-        // perturb the model. Guarded on `this.race` (null outside Dynamic modes) and
+        // perturb the model. Guarded on `this.race` (null until a run attaches it) and
         // on the channel being live; unresolved, the shell falls through with no
         // headline and its pool untouched.
         if (event.intel && event.headlinesByRead) {
@@ -677,8 +677,8 @@ export class EventEngine {
 
         // P6-2 raceEffects chokepoint (non-popup path): event-level raceEffects flow
         // through the same whitelisted/clamped/ledgered route as the popup-choice path
-        // (main.js). Guarded on this.race (attached by main.js in Dynamic modes; null
-        // elsewhere, so this is inert). No retrofit event uses this yet -- the three
+        // (main.js). Guarded on this.race (attached at a run's start; null before,
+        // so this is inert). No retrofit event uses this yet -- the three
         // coordinator-ruled retrofits are all popup choices -- but the chokepoint is
         // wired per the brief so a future non-popup shell can carry raceEffects.
         if (Array.isArray(event.raceEffects) && this.race) {

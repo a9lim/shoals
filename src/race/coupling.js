@@ -45,11 +45,8 @@ export const COUPLING_TUNING = { halflife: 50, cap: 0.05 };
 export const coupling = { ema: 0, active: false };
 const _primaryEma = new Map();
 
-/** In-place reset (singleton-reset convention; Dynamic-mode init/reset). */
+/** In-place reset (singleton-reset convention; a run's init/reset). */
 export function resetCoupling() { coupling.ema = 0; coupling.active = true; _primaryEma.clear(); }
-
-/** Classic / no-race: channel inert. */
-export function deactivateCoupling() { coupling.ema = 0; coupling.active = false; _primaryEma.clear(); }
 
 /**
  * Fold one day's player positioning into the EMA and return the bounded velocity

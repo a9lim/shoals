@@ -147,7 +147,7 @@ const NAT_MULT_HI = 1.15;
 /**
  * The compute-futures book. Single-writer by main.js (init/reset/day-complete)
  * and by freezeComputeMarket (regime); read by position-value.js and ui.js.
- *   active   -- true only in Dynamic modes (guards like raceState)
+ *   active   -- true once a run has begun (guards like raceState)
  *   frozen   -- trading barred (mobilized+); decree conversion settles the book
  *   contracts-- the CURRENT listed ladder (rebuilt each refresh)
  *   quotes   -- key -> { bid, ask, mid, frozen?, settled?, outcome? }
@@ -342,16 +342,6 @@ export function resetComputeMarket(race, geo) {
     initComputeMarket(race, geo);
 }
 
-/** Classic mode: no compute book. Clears everything and marks inactive. */
-export function deactivateComputeMarket() {
-    computeMarket.active = false;
-    computeMarket.frozen = false;
-    computeMarket.contracts = [];
-    computeMarket.quotes = {};
-    computeMarket.settled = {};
-    computeMarket._state = {};
-}
-
 // ---- Freeze / decree arming (canonical control-regime path) --------------
 
 /**
@@ -428,7 +418,7 @@ export function getNationalizationReference(race) {
  * open contracts quote off the public view (curve at their maturity). Records
  * each contract's last valid mark for the decree formula. Call once per completed
  * day (the curve only moves on day boundaries) and at init. `geo` is the public
- * geopolitical projection (null in Classic / headless calm).
+ * geopolitical projection (null in a headless calm).
  *
  * FREEZE IS TERMINAL (findings 2 + 3): while `computeMarket.frozen`, no new
  * contract is listed (the universe is frozen at the regime transition), and every

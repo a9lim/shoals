@@ -127,14 +127,14 @@ const EXO_FLAGS = { evalsPush: 'lobbied_evals_regime', supervisionPush: 'lobbied
 /** The run's world generator, loaded once per thread (the run's modules are
  *  singletons; a thread plays its worlds one after another). */
 async function worldGenerator() {
-    const [{ run, newRun }, { drive, BYSTANDER, keepDigests }, { DEFAULT_PRESET }, { belief }, PR, { frontierCertifiedDay, frontierInternalCrossDay }, RD] = await Promise.all([
-        import('../src/run.js'), import('../src/run-replay.js'), import('../src/config.js'), import('../src/race/belief.js'),
+    const [{ run, newRun }, { drive, BYSTANDER, keepDigests }, { belief }, PR, { frontierCertifiedDay, frontierInternalCrossDay }, RD] = await Promise.all([
+        import('../src/run.js'), import('../src/run-replay.js'), import('../src/race/belief.js'),
         import('../src/race/public-record.js'), import('../src/race/consensus.js'), import('./reader-data.mjs')]);
     const ruleState = () => [2, 3, 4, 5].map(R => { const r = belief.rungs[R]; return [r.m, r.w, !!r.crossed, r.certDay ?? null]; });
     return function generate(seed) {
         const t0 = performance.now();
         keepDigests(false);
-        newRun({ preset: DEFAULT_PRESET, seed, hand: false });
+        newRun({ seed, hand: false });
         const race = run.race, initial = belief.record.initial, sampler = RD.worldSampler(seed, 'engine');
         const rows = [], rules = { 0: ruleState() }, tape = [];
         let targets = null;

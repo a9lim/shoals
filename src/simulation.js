@@ -9,8 +9,7 @@ import {
     TRADING_DAYS_PER_YEAR,
     INTRADAY_STEPS,
     INITIAL_PRICE,
-    PRESETS,
-    DEFAULT_PRESET,
+    CHASSIS,
     HISTORY_CAPACITY,
 } from './config.js';
 import { HistoryBuffer } from './history-buffer.js';
@@ -18,17 +17,17 @@ import { keyedRng } from './race/rng.js';
 
 export class Simulation {
     constructor() {
-        this.reset(DEFAULT_PRESET, 0);
+        this.reset(0);
     }
 
     /* -----------------------------------------------
-       reset(presetIndex, seed)
-       Load preset parameters and initialise state.
+       reset(seed)
+       Load the chassis parameters and initialise state.
        `seed` is the run seed: every substep draws from
        its own keyed slot.
     ----------------------------------------------- */
-    reset(presetIndex = DEFAULT_PRESET, seed = 0) {
-        const p = PRESETS[presetIndex];
+    reset(seed = 0) {
+        const p = CHASSIS;
         this.seed = seed >>> 0;
         this._stream = 'price';   // 'backfill' while prepopulate() runs
         this._rng = null;

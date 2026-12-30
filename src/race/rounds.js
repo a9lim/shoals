@@ -75,7 +75,7 @@ export function polarisRoundDays(seed, spawnDay, throughDay) {
     return days;
 }
 
-/** Clear all marks, clocks and primary commitments, including in Classic. */
+/** Clear all marks, clocks and primary commitments. */
 export function resetRounds() {
     _active = false; _seed = null; _spawnDay = null; _schedule = null; _roundIndex = 0;
     _last = null; _lastPi = null; _series = 0;
@@ -134,7 +134,7 @@ export function stepRounds(race, pi) {
     return [round];
 }
 
-/** Public last-round mark; null before founding and in Classic. */
+/** Public last-round mark; null before founding. */
 export function lastPolarisRound() { return _last; }
 
 /** Meridian's offered cap, in the portfolio's internal k-dollar scale. */

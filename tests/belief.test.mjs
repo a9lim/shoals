@@ -228,9 +228,6 @@ test('V is the pooled survival-conditioned expected mark, and family 3 gets no w
     const eta = (Math.max(1, buildPublicView(race).releasedFrontierRung) - 1) / 4;
     assert.ok(close(computeValuation(race), (1 - eta) * valuationFromFamily(L) + eta * valuationFromFamily(F)));
     assert.equal(pooledValuation(heads), computeValuation(race));
-    resetValuation();
-    const classic = stepValuation(null);
-    assert.ok(initValuation(null) === null && classic.V === 1 && classic.ratio === 1 && lastValuation() === null, 'Classic is not inert');
 });
 
 test('the applied gap is the clamped ratio, converges on an unchanged target, and telescopes to the terminal level', () => {

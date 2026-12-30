@@ -5,7 +5,7 @@
    rendering, autoplay, and event handlers.
    ===================================================== */
 
-import { SPEED_OPTIONS, SKIP_DAYS_PER_SEC, PRESETS, INTRADAY_STEPS, HISTORY_CAPACITY, CHART_SLOT_PX, CHART_LEFT_MARGIN, CHART_RIGHT_MARGIN, DEFAULT_PRESET, RULES_VERSION } from './src/config.js';
+import { SPEED_OPTIONS, SKIP_DAYS_PER_SEC, INTRADAY_STEPS, HISTORY_CAPACITY, CHART_SLOT_PX, CHART_LEFT_MARGIN, CHART_RIGHT_MARGIN, RULES_VERSION } from './src/config.js';
 import { createSparkHistory, pushSparkSample } from './src/sparkline.js';
 import { buildChainSkeleton, priceChainExpiry, ExpiryManager } from './src/chain.js';
 import { portfolio, checkMargin, aggregateGreeks, isExpiredForTrading } from './src/portfolio.js';
@@ -17,7 +17,7 @@ import {
     syncSettingsUI,
     updatePlayBtn, updateSpeedBtn,
     wireInfoTips,
-    updateDynamicSections, updateCongressDiagrams, updateStandings, renderHandover,
+    updateCongressDiagrams, updateStandings, renderHandover,
     updateStandingOrdersPanel,
     refreshTooltip,
     showPopupEvent,
@@ -57,7 +57,7 @@ import { consensus, getBinaryQuote } from './src/race/consensus.js';
 import { computeMarket, isComputeTradeable } from './src/race/compute-market.js';
 import { randomSeed } from './src/race/rng.js';
 import {
-    run, setSink, newRun, beginDay, substep, tryClose, barrier, runCommand, position, isDynamicPreset,
+    run, setSink, newRun, beginDay, substep, tryClose, barrier, runCommand, position,
     debugFireEvent, debugPopup,
 } from './src/run.js';
 import { replayTo, keepDigests, record } from './src/run-replay.js';
@@ -226,7 +226,7 @@ function _onClosed(margin) {
 
 /** P7-1 presentation degradation, after each substep: the terminal transiently
  *  prints a wrong tick (display only -- the lerp, the partial bar and the printed
- *  history are untouched; no roll at d = 0, so Classic is byte-identical), and a
+ *  history are untouched; no roll at d = 0), and a
  *  degradation CLUSTER reaches the audio glitch chain, wall-clock rate-limited. */
 function _degrade() {
     const repaint = rollCandleRepaint(sim.S);
@@ -527,12 +527,6 @@ function init() {
         { key: 'Enter', label: 'Trade the ticket', group: 'Trade',      action: () => { if (currentPage() === 'markets') tradeTicket(); },
           when: () => !document.activeElement || document.activeElement === document.body },
         { key: 'x', label: 'Load the flatten', group: 'Trade', action: () => _loadFlatten() },
-        { key: '1', label: PRESETS[0].name,   group: 'Presets',    action: () => loadPreset(0) },
-        { key: '2', label: PRESETS[1].name,   group: 'Presets',    action: () => loadPreset(1) },
-        { key: '3', label: PRESETS[2].name,   group: 'Presets',    action: () => loadPreset(2) },
-        { key: '4', label: PRESETS[3].name,   group: 'Presets',    action: () => loadPreset(3) },
-        { key: '5', label: PRESETS[4].name,   group: 'Presets',    action: () => loadPreset(4) },
-        { key: '6', label: PRESETS[5].name,   group: 'Presets',    action: () => loadPreset(5) },
     ];
 
     if (typeof initShortcuts !== 'undefined') {
@@ -552,7 +546,6 @@ function init() {
                 { label: 'Pan / zoom the tape', value: 'Drag to pan, = / - / 0 to zoom' },
                 { label: 'Pages', value: '[ previous, ] next; F, M, G, D for front, markets, race, Meridian' },
                 { label: 'Speed', value: '. faster, , slower, / step' },
-                { label: 'Load preset', value: 'Meridian’s settings, or keys 1\u20136' },
             ],
             shortcuts: _shortcuts,
             repo: 'https://github.com/a9lim/shoals',
@@ -563,7 +556,6 @@ function init() {
     bindEvents($, {
         onSpeedUp:        () => cycleSpeed(),
         onSpeedDown:      () => decycleSpeed(),
-        onPresetChange:   (index) => loadPreset(index),
         onReset:          () => resetSim(),
         onSliderChange:   (param, value) => syncSliderToSim(param, value),
     });
@@ -649,19 +641,17 @@ function init() {
     setSink(SINK);
     keepDigests(true);   // the digest trail shoalsJournal() and shoalsReplayCheck() read
     const _saved = _readSave();
-    newRun(_saved ? { preset: _saved.preset, seed: _saved.seed } : { preset: DEFAULT_PRESET, seed: randomSeed() });
+    newRun({ seed: _saved ? _saved.seed : randomSeed() });
     _initPortfolioHistory();
     expiryMgr.init(sim.day);
     chart.dayOrigin = run.origin;
 
     // 14. Build initial chain and update UI
     chainSkeleton = buildChainSkeleton(sim.S, sim.day, expiryMgr.update(sim.day));
-    $.presetSelect.selectedIndex = run.preset;
     syncSettingsUI($, _simSettingsObj());
     updatePlayBtn($, playing);
     updateSpeedBtn($, SPEED_OPTIONS[speedIndex] * 2);
     _syncLerpSpeed();
-    updateDynamicSections($, run.preset);
     _updateWire();
     updateCongressDiagrams($, run.engine ? run.engine.world : null);
     if (run.engine) updateStandings($, run.engine.world, factions, getFactionDescriptor);
@@ -771,7 +761,7 @@ function init() {
         _drawDesk();
         if (run.current) _showDispatch(run.current);
     } else {
-        if (_saved) _startRun(DEFAULT_PRESET);
+        if (_saved) _startRun();
         else _save();
     }
 
@@ -867,12 +857,10 @@ function _toggleRail() {
 }
 
 
-/** The dateline's regime: the Classic preset, or the race's control regime. */
+/** The dateline's regime: the race's control regime, in sentence case. */
 function _regimeLabel() {
-    const idx = $.presetSelect.selectedIndex;
-    if (!isDynamicPreset(idx)) return PRESETS[idx] ? PRESETS[idx].name : '';
     const reg = run.race ? run.race.controlRegime : 'private';
-    return 'Dynamic, ' + reg;
+    return reg.charAt(0).toUpperCase() + reg.slice(1);
 }
 
 function _tapeSnapshot() {
@@ -1077,7 +1065,7 @@ function _save() {
     if (_replaying || _runEnded || run.dayOpen) return;
     const p = position();
     const data = {
-        v: RULES_VERSION, seed: run.seed, preset: run.preset, journal: run.journal,
+        v: RULES_VERSION, seed: run.seed, journal: run.journal,
         endpoint: { day: p.day, phase: 'between', substeps: p.substeps, commands: run.journal.length },
         ghost: marketsGhost(),   // display state: the Markets page's curves before the latest news
     };
@@ -1092,9 +1080,12 @@ function _readSave() {
     if (!raw) return null;
     let data = null;
     try { data = JSON.parse(raw); } catch { data = null; }
-    if (!data || data.v !== RULES_VERSION || !Array.isArray(data.journal) || !data.endpoint) {
+    // A save from Classic mode (a regime preset 0-4, retired 2026-12-30) replays
+    // under no rules the page still has, so it goes the same way.
+    const classic = data && data.preset != null && data.preset !== 5;
+    if (!data || data.v !== RULES_VERSION || classic || !Array.isArray(data.journal) || !data.endpoint) {
         try { localStorage.removeItem(SAVE_KEY); } catch { /* storage unavailable */ }
-        if (data && data.v !== RULES_VERSION) {
+        if (data && (data.v !== RULES_VERSION || classic)) {
             _toast('Your saved run was played under earlier rules and can’t be resumed. A new run begins.', 6000);
         }
         return null;
@@ -1111,7 +1102,7 @@ function _readSave() {
 function _resume(data) {
     _replaying = true;
     try {
-        newRun({ preset: data.preset, seed: data.seed, hand: isDynamicPreset(data.preset) });
+        newRun({ seed: data.seed });
         _onNewRun();
         replayTo(data.journal, data.endpoint);
     } catch (e) {
@@ -1246,7 +1237,7 @@ function updateUI(precomputedMargin) {
     updatePortfolioDisplay($, portfolio, sim.S, vol, sim.r, sim.day, margin, sim.q, _bookHistories());
     updateGreeksDisplay($, aggregateGreeks(sim.S, vol, sim.r, sim.day, sim.q));
     // Standing orders (P7-2): hidden until the released frontier rung unlocks the
-    // panel, and null outside Dynamic modes (the view model hides it).
+    // panel, and null before the first run (the view model hides it).
     updateStandingOrdersPanel($, run.race ? standingOrdersView() : null, _onStandingToggle);
     _bookChanged();
     refreshTooltip();
@@ -1388,11 +1379,9 @@ function _onNewRun() {
     chart.resetTransients();   // P7-1 ruling 5: lerp AND the pending one-frame wrong print
     chainSkeleton = buildChainSkeleton(sim.S, sim.day, expiryMgr.update(sim.day));
     bookDirty = true;
-    $.presetSelect.selectedIndex = run.preset;
     syncSettingsUI($, _simSettingsObj());
     updatePlayBtn($, playing);
     _syncSkipBtn();
-    updateDynamicSections($, run.preset);
     resetRacePage();
 }
 
@@ -1411,26 +1400,20 @@ function _drawDesk() {
 }
 
 /**
- * A new run (a reset, a mode change, the epilogue's restart): a fresh run seed
- * (randomSeed(), the one ambient draw), the run's newRun, and the save replaced
- * by the new run's.
+ * A new run (a reset, the epilogue's restart): a fresh run seed (randomSeed(),
+ * the one ambient draw), the run's newRun, and the save replaced by the new run's.
  */
-function _startRun(index) {
+function _startRun() {
     _resetShell();
-    newRun({ preset: index, seed: randomSeed() });
+    newRun({ seed: randomSeed() });
     _onNewRun();
     marketsDayClose(null);
     _drawDesk();
     _save();
 }
 
-function loadPreset(index) {
-    _startRun(index);
-    _haptic('medium');
-}
-
 function resetSim() {
-    _startRun($.presetSelect.selectedIndex);
+    _startRun();
     _haptic('heavy');
 }
 
@@ -1498,16 +1481,15 @@ function _showEpilogue(pages, terminal = false) {
     restartBtn.onclick = () => {
         overlay.classList.add('hidden');
         _cleanupEpilogue();
-        // Restart the Dynamic preset. Restart goes through the FULL
-        // preset load, not the bare `_resetCore` (review fix, 2026-09-08):
-        // `_resetCore` resets the chassis but leaves the OLD run.race -- already
-        // resolved and (on the timeout path) extrapolated to day ~2800 -- plus the
-        // old run.engine, Consensus book and compute book in place. The next bridge
-        // pass would then seed the capex latch at the dead run's late rung, and the
-        // retained `race.resolution` would terminate the new desk on its first
-        // day-complete. `loadPreset` calls `_resetCore` first and then builds the
-        // fresh race, engine and instrument books -- one authoritative new-run path.
-        loadPreset(DEFAULT_PRESET);
+        // Restart is a whole new run through `_startRun` (review fix, 2026-09-08):
+        // a reset of the chassis alone leaves the OLD run.race -- already resolved
+        // and (on the timeout path) extrapolated to day ~2800 -- plus the old
+        // run.engine, Consensus book and compute book in place, so the next bridge
+        // pass would seed the capex latch at the dead run's late rung and the
+        // retained `race.resolution` would end the new desk on its first
+        // day-complete. newRun builds a fresh race, engine and instrument books.
+        _startRun();
+        _haptic('medium');
     };
     keepBtn.onclick = () => {
         overlay.classList.add('hidden');
@@ -1557,7 +1539,6 @@ function _repositionCamera() {
 
 function _simSettingsObj() {
     return {
-        presetIndex: $.presetSelect.selectedIndex,
         params: {
             mu:     sim.mu,
             theta:  sim.theta,

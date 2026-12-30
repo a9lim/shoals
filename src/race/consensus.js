@@ -158,7 +158,7 @@ function contractDefs() {
 /**
  * The Consensus book. Mutated single-writer by main.js (init/reset/day-complete)
  * and by setControlRegime (freeze); read by position-value.js and ui.js.
- *   active         -- true only in Dynamic modes (guards like raceState)
+ *   active         -- true once a run has begun (guards like raceState)
  *   frozen         -- trading frozen (mobilized+); orders barred, settlement may continue
  *   contracts      -- the listed oracle tuples
  *   quotes         -- key -> { bid, ask, mid, settled?, frozen?, pending?, outcome? }
@@ -204,18 +204,6 @@ export function initConsensus(race) {
 /** In-place reset (singleton-reset convention). Same code path as init. */
 export function resetConsensus(race) {
     initConsensus(race);
-}
-
-/** Classic mode: no Consensus book. Clears everything and marks inactive. */
-export function deactivateConsensus() {
-    consensus.active = false;
-    consensus.frozen = false;
-    consensus.contracts = [];
-    consensus.quotes = {};
-    consensus.settled = {};
-    consensus.pendingCloseout = {};
-    consensus.disputed = {};
-    consensus.pendingRows = [];
 }
 
 /**

@@ -65,7 +65,6 @@ export function cacheDOMElements($) {
     $.greekTheta      = document.getElementById('greek-theta');
     $.greekVega       = document.getElementById('greek-vega');
     $.greekRho        = document.getElementById('greek-rho');
-    $.presetSelect    = document.getElementById('preset-select');
     $.advancedToggle  = document.getElementById('advanced-toggle');
     $.advancedSection = document.getElementById('advanced-section');
     $.resetBtn        = document.getElementById('reset-btn');
@@ -83,7 +82,6 @@ export function cacheDOMElements($) {
     $.popupHeadline  = document.getElementById('popup-event-headline');
     $.popupContext   = document.getElementById('popup-event-context');
     $.popupChoices   = document.getElementById('popup-event-choices');
-    $.dynamicOnly    = document.querySelectorAll('[data-dynamic]');
     $.senateSeats        = document.getElementById('senate-seats');
     $.houseSeats         = document.getElementById('house-seats');
     $.senateKey          = document.getElementById('senate-key');
@@ -105,15 +103,11 @@ export function cacheDOMElements($) {
 // ---------------------------------------------------------------------------
 
 export function bindEvents($, handlers) {
-    const { onSpeedUp, onSpeedDown, onPresetChange, onReset, onSliderChange } = handlers;
+    const { onSpeedUp, onSpeedDown, onReset, onSliderChange } = handlers;
 
     // Play, step and theme live in the colophon (shared/colophon.js), wired by main.js.
     $.speedBtn.addEventListener('click', onSpeedUp);
     $.speedBtn.addEventListener('contextmenu', (e) => { e.preventDefault(); onSpeedDown(); });
-    $.presetSelect.addEventListener('change', () => {
-        onPresetChange($.presetSelect.selectedIndex);
-    });
-
     $.resetBtn.addEventListener('click', onReset);
 
     $.advancedToggle.addEventListener('click', () => {
@@ -173,7 +167,6 @@ export function updateGreeksDisplay($, greeks) {
 
 export function syncSettingsUI($, sim) {
     if (!sim || !sim.params) return;
-    if (sim.presetIndex != null) $.presetSelect.selectedIndex = sim.presetIndex;
     for (const p of ['mu','theta','kappa','xi','rho','lambda','muJ','sigmaJ','a','b','sigmaR','borrowSpread','q']) {
         const slider  = $.sliders[p];
         const valSpan = $.sliders[p + 'Val'];
@@ -228,25 +221,11 @@ export function wireInfoTips() {
         forecast:     { title: 'Your forecast', body: 'Each rung follows the market until you draw on it; then it holds where you left it. The desk records your forecast as each quarter opens and scores it when the quarter closes. Delete returns the focused rung to the market.' },
         demonstrations: { title: 'Demonstrations', body: 'What a lab’s unreleased model did, by the rung it bears on. A scope dispute contests the claim; an independent evaluation upholds it, narrows it short of the rung, or withdraws it with whatever cited it. A demonstration never settles a contract. A dot marks what is new since your last forecast.' },
         record:       { title: 'Your record', body: 'Each quarter your recorded forecast is scored against the market’s by log-likelihood, in nats: the rungs that certified and the quarters that passed quietly. A rung that follows the market scores nothing. Credibility is the edge you have shown.' },
-        almanac:      { title: 'The almanac', body: 'Every Dynamic run, kept in this browser. Your score beside a reference reader’s, scored the same way on the same worlds from the public record alone; how often the rungs you gave each probability certified that quarter; and the families you have seen beside the baseline, measured with no player in the world.' },
+        almanac:      { title: 'The almanac', body: 'Every run, kept in this browser. Your score beside a reference reader’s, scored the same way on the same worlds from the public record alone; how often the rungs you gave each probability certified that quarter; and the families you have seen beside the baseline, measured with no player in the world.' },
         standingOrders: { title: 'Standing orders', body: 'Armed rules execute without you. Editable until the frontier reaches R5; then the set is final.' },
-        regime:       { title: 'Market regime', body: 'Five fixed regimes (Calm bull to Rate hike) for the trading sim alone, or Dynamic: the race, its markets and the wire. Changing regime resets the run.' },
         gbm:          { title: 'Pricing models', body: 'GBM + Merton jumps + Heston stochastic vol + Vasicek rates. American options priced via 128-step CRR binomial tree.' },
     };
     registerInfoTips(data);
-}
-
-// ---------------------------------------------------------------------------
-// updateDynamicSections: the sections that exist only with the race
-// ---------------------------------------------------------------------------
-
-export function updateDynamicSections($, presetIndex) {
-    const isDynamic = presetIndex >= 5;
-    for (const el of $.dynamicOnly || []) el.hidden = !isDynamic;
-    // Standing orders (P7-2) are Dynamic-only AND rung-gated: the mode switch can
-    // only ever HIDE the panel here; `updateStandingOrdersPanel` owns showing it
-    // (released frontier rung >= 3).
-    if (!isDynamic && $.standingOrdersSection) $.standingOrdersSection.hidden = true;
 }
 
 // ---------------------------------------------------------------------------
@@ -265,7 +244,7 @@ let _standingBound = false;
  * heading reads "locked".
  *
  * @param {object} $        DOM cache
- * @param {object|null} view  standingOrdersView(), or null (Classic / no race)
+ * @param {object|null} view  standingOrdersView(), or null (no race yet)
  * @param {Function} onToggle (ruleId, on) => void
  */
 export function updateStandingOrdersPanel($, view, onToggle) {
@@ -337,7 +316,7 @@ export function updateStandings($, world, factions, getFactionDescriptor) {
 }
 
 /** The forecast record (the posterior's scoring): skill in nats over the
- *  quarters scored, and credibility as a whole percent. Dynamic only. */
+ *  quarters scored, and credibility as a whole percent. */
 function _renderRecord(container) {
     if (!container) return;
     const rec = forecastRecord();

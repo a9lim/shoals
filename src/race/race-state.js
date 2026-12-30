@@ -195,7 +195,7 @@ const ROOM_LAB_ORDER = ['halcyon', 'tianxia', 'polaris'];
  *
  * This is deliberately a latent read -- the room is a real meeting about a real
  * decision, not a public claim -- but the orchestrator is handed a BOOLEAN and an
- * ID, never a level. Draws nothing, mutates nothing; safe on a null race (Classic).
+ * ID, never a level. Draws nothing, mutates nothing; safe on a null race.
  */
 export function roomTrigger(race) {
     if (!race || !race.capability) return { ready: false, leaderLab: null };

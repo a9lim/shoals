@@ -49,7 +49,7 @@ import {
 import { getAvailableActions, executeLobbyAction, resetLobbying, getLastLobbyDay } from './lobbying.js';
 import { createRaceState, advanceRace, stepControlRegime, roomTrigger } from './race/race-state.js';
 import { keyedRng } from './race/rng.js';
-import { initIntel, deactivateIntel } from './race/intel.js';
+import { initIntel } from './race/intel.js';
 import {
     ROOM_EVENT_ID, ROOM_FLAGS, ROOM_GATE, ROOM_FLAG_CRITERIA,
     roomVoice, roomInvited, roomChoices, roomPresentation, resetRoomRotation,
@@ -62,12 +62,12 @@ import { stepTreaty } from './race/treaty-track.js';
 import { checkResolution, resolveNow, HORIZON } from './race/resolution.js';
 import { closeDemonstrations } from './race/demonstrations.js';
 import {
-    consensus, initConsensus, deactivateConsensus,
+    consensus, initConsensus,
     refreshBinaryQuotes, computeBinarySettlements, setBinaryQuoteSource,
     buildPublicView, openDispute, ruleDispute, finalizeConsensusTerminal,
 } from './race/consensus.js';
 import {
-    computeMarket, initComputeMarket, deactivateComputeMarket,
+    computeMarket, initComputeMarket,
     refreshComputeQuotes, computeFutureSettlements, stepNationalizationRef, setComputePriceSource,
     finalizeComputeTerminal,
 } from './race/compute-market.js';
@@ -78,7 +78,7 @@ import {
     roundAllocation, halcyonOfferPrice, recordPrimaryAllocation, primaryInputs,
 } from './race/rounds.js';
 import {
-    belief, initBelief, deactivateBelief, stepBelief, binaryProb,
+    belief, initBelief, stepBelief, binaryProb,
     binaryQuoteFromBelief, computeCurveFromBelief,
     isLockDay, snapshotForecast, scoreQuarter, scoreCopierQuarter, scoreOutstandingQuarter, scoreCopierOutstanding,
     forecastRecord, copierRecord,
@@ -88,8 +88,8 @@ import {
 import {
     decayEventImpulses, applyEventImpulseOverlay, removeEventImpulseOverlay, resetEventImpulses,
 } from './race/impulse.js';
-import { stepCoupling, couplingAttribution, resetCoupling, deactivateCoupling } from './race/coupling.js';
-import { resetLedger, deactivateLedger, applyRaceEffects, appendLedger, ledgerTotals, raceChannelsLive } from './race/ledger.js';
+import { stepCoupling, couplingAttribution, resetCoupling } from './race/coupling.js';
+import { resetLedger, applyRaceEffects, appendLedger, ledgerTotals, raceChannelsLive } from './race/ledger.js';
 import {
     run, toast, haptic, mark, syncAll, portfolioEquity, develop, relDay, frontierRung, regime, laneLive,
 } from './run-state.js';
@@ -124,21 +124,17 @@ function _stepRaceMarkets(capexWaves) {
     const pi = binaryProb(5, 1000);
     for (const round of stepRounds(run.race, pi)) _queuePopup({ category: 'rounds', _roundOffer: round });
 }
-/** Install / restore the belief-backed Consensus + compute quote sources (P4).
+/** Install the belief-backed Consensus + compute quote sources (P4).
  *  The swapped-in quoters read the `belief` singleton (public-derived) + the
  *  public view -- integrity holds by construction. */
 function _wireBeliefQuoters() {
     setBinaryQuoteSource(binaryQuoteFromBelief);
     setComputePriceSource(computeCurveFromBelief);
 }
-function _unwireBeliefQuoters() {
-    setBinaryQuoteSource(null);    // restore the placeholder quoter
-    setComputePriceSource(null);
-}
 /** Mirror the race-owned strait + controlRegime state into world-state (phase 5a)
  *  so the compute market sees the Taiwan blockade and event `when` guards can read
  *  the regime / reporting regime. race-state.js stays the sole AUTHORITY; this is a
- *  one-way read-only mirror. No-op outside Dynamic mode. */
+ *  one-way read-only mirror. No-op before the first run. */
 function _syncRaceToWorld() {
     if (!run.race || !run.engine) return;
     const w = run.engine.world;
@@ -163,14 +159,14 @@ function _syncRaceToWorld() {
 }
 /** Public strait tension in [0,1] from world-state China proxies (phase 5a),
  *  fed to the strait generator so gray-zone / blockade hazard reads the same
- *  public tension the compute curve does. 0 outside Dynamic mode. */
+ *  public tension the compute curve does. 0 before the first run. */
 function _straitTension() {
     return run.engine ? straitTension(run.engine.world.geopolitical) : 0;
 }
 /** Public export-control stage 0..3 (world.ai.exportControlStage, moved by policy
  *  events), fed to the race as the Tianxia compute dampener -- the straitTension
  *  precedent: an ORCHESTRATOR-PASSED input, never a race-side read of world state.
- *  0 outside Dynamic mode, which is the undamped baseline. */
+ *  0 before the first run, which is the undamped baseline. */
 function _exportControlStage() {
     return run.engine ? (run.engine.world.ai.exportControlStage || 0) : 0;
 }
@@ -244,7 +240,7 @@ function _clampRate() {
 /** Run one substep + impact decay + market sync + MM rehedge + order check, then
  *  the Act III substep boundary (P7-1): deferred manual fills, the substep event
  *  lane, and -- while the lane is live -- a popup-queue drain. All three are inert
- *  outside Dynamic modes and below released R4. */
+ *  below released R4. */
 export function substep() {
     sim.substep();
     _clampRate();
@@ -262,8 +258,7 @@ export function substep() {
 
 /**
  * Step the Act III driver one completed trading day and hand `x` to the audio
- * machine register. Reads the PUBLIC mirrors only. Dynamic modes only: in Classic
- * the driver is never stepped, x stays 0, and audio is never told anything.
+ * machine register. Reads the PUBLIC mirrors only.
  */
 function _stepAct3() {
     const x = stepAct3Driver(frontierRung(), regime());
@@ -519,7 +514,7 @@ function _interceptByStandingOrder(event) {
  * (P6-3: the terminal epilogue renders ONLY after the resolution-day beat has
  * drained -- the treaty superevent showed as an event; now the desk closes over
  * the player), with the almanac's record (the last edition of
- * a Dynamic run, natural resolution and ejection alike, appends it once).
+ * a run, natural resolution and ejection alike, appends it once).
  */
 function _processPopupQueue() {
     if (run.current) return;
@@ -631,15 +626,15 @@ function _applyPopupChoice(event, choice) {
     // P6-2 raceEffects chokepoint (popup-choice path): the ONE sanctioned
     // choice->race mutation route -- whitelisted dials (S per lab, heat), clamped,
     // and ledgered under the event id (applyRaceEffects tracks race.playerS for the
-    // d_P decomposition). Guarded on run.race (null outside Dynamic modes).
+    // d_P decomposition). Guarded on run.race (null before the first run).
     if (choice.raceEffects && run.race) {
         applyRaceEffects(run.race, choice.raceEffects, event.id, sim.day);
     }
     // Leak coupling (evidence machinery round): the insider channel's LEAK verb,
     // declared as `raceLeak: true` on the choice, applied at THIS chokepoint --
     // the same place raceEffects lands, behind the SAME frozen/inactive gate
-    // (raceChannelsLive: inert post-terminal-latch and in Classic, where the
-    // narrative followup still fires and nothing mechanical does). Two effects
+    // (raceChannelsLive: inert post-terminal-latch, where the narrative
+    // followup still fires and nothing mechanical does). Two effects
     // from the popup's stamped `_tipIncidentId`:
     //   (1) detection forcing -- the leaked incident becomes detectable
     //       unconditionally on a 4d memoryless clock (RNG-free);
@@ -826,7 +821,7 @@ function _applyPopupChoice(event, choice) {
     }
     // Rogue trading / margin-deficit game over: the announcement popup is the
     // BEAT; what follows is the SHARED terminal machinery,
-    // NOT a preset reset -- latch -> extrapolate -> closeout -> epilogue, with the
+    // NOT a fresh run -- latch -> extrapolate -> closeout -> epilogue, with the
     // involvement split deciding the overlay like any other resignation.
     if (event._gameOverAction) {
         _triggerGameOver(event._gameOverEnding || 'forced_resignation');
@@ -907,8 +902,7 @@ function _triggerGameOver(endingId) {
     // 0. The band stops mid-note (P7-1 terminal latch): immediately
     //    after the idempotency guard, BEFORE the game-over latch, the play mutation,
     //    the UI update, and the resolution-day beat. The desk goes quiet; the hum
-    //    and the machines do not notice. Dynamic modes only -- Classic never enters
-    //    the machine register at all.
+    //    and the machines do not notice.
     if (run.race) run.sink.silence();
     run.gameOver = true;
     run.sink.gameOver();   // the shell ends a skip, stops the clock, locks its controls
@@ -940,8 +934,8 @@ function _triggerGameOver(endingId) {
         if (!isTerminalSafeBeat(run.queue[i])) run.queue.splice(i, 1);
     }
 
-    // 2/3. Dynamic mode only: resolve the world (extrapolate if the desk ended first)
-    //      and close the book out against it. Classic mode has no race -> no closeout.
+    // 2/3. Resolve the world (extrapolate if the desk ended first) and close the
+    //      book out against it.
     let resolution = null, closeout = null, overlay = 'bystander';
     if (run.race) {
         const geo = run.engine ? run.engine.world.geopolitical : null;
@@ -1366,7 +1360,7 @@ function _onDayComplete() {
         },
         // Belief-derived OBSERVABLE signals for the v2 convictions (phase 5a).
         // The player's OWN locked posterior / credibility / lock participation --
-        // never latent race state. Safe defaults in Classic (belief inactive):
+        // never latent race state. Safe defaults with no race (belief inactive):
         // everLocked false, so agi_pilled/doomer stay dormant.
         beliefPilled: run.race ? playerPilled() : 0,
         credibility: run.race ? credibility() : 0,
@@ -1385,7 +1379,7 @@ function _onDayComplete() {
     // capex latch keys on the public rung, so a bridge pass that read the rung AFTER
     // that would print capex waves for releases the desk never traded through and
     // walk `sim.b` / `sim.sigmaR` into the bond closeout. The live snapshot is the
-    // rung the desk actually lived to see. Null in Classic (no bridge pass either).
+    // rung the desk actually lived to see. Null with no race (no bridge pass either).
     let _liveRung = null;
     // Advance the hidden AI-race state machine one completed day (overhaul
     // phase 1). Neutral inputs; the bridge (phase 2) + Consensus binaries
@@ -1493,7 +1487,7 @@ function _onDayComplete() {
         // price sim.S -- impact never touches it), settle any matured / decreed /
         // force-majeure contracts off the public compute index + strait state, then
         // refresh the curve. `geo` (world-state geopolitical) is present whenever
-        // run.race is (both are Dynamic-only).
+        // run.race is.
         const _geo = run.engine ? run.engine.world.geopolitical : null;
         mark('settleCompute');
         const cSettlements = computeFutureSettlements(run.race, _geo);
@@ -1607,9 +1601,8 @@ function _onDayComplete() {
         const { fired, popups } = run.engine.maybeFire(sim, sim.day, netDelta);
         // Race -> narrative bridge (overhaul phase 2): fire the day's race
         // transitions (releases, certifications, detected incidents) through the
-        // same _fireEvent path, merging into the existing display arrays. Dynamic
-        // modes only (run.race is null in Classic); may add toasts/popups but
-        // must not crash. Runs right after advanceRace's ledger was produced.
+        // same _fireEvent path, merging into the existing display arrays; may add
+        // toasts/popups but must not crash. Runs right after advanceRace's ledger was produced.
         let capexWaves = 0;
         if (run.race) {
             mark('raceBridge');
@@ -1643,14 +1636,6 @@ function _onDayComplete() {
             run.sink.wire();
         }
         run.sink.fired(fired, false);
-    }
-
-    // Classic has no wire: the tape leads each edition, and the markets page
-    // still takes its daily snapshot.
-    if (!run.engine) {
-        run.sink.wire();
-        mark('marketsDayClose');
-        run.sink.marketsClose(null);
     }
 
     // Portfolio-triggered popup events
@@ -1747,9 +1732,9 @@ function _onDayComplete() {
 }
 
 /**
- * The opening hand: a Dynamic run starts on an inherited desk,
+ * The opening hand: a run starts on an inherited desk,
  * drawn from the race's seed by the hand's own stream and taken over at day 0's
- * opening marks. Called at Dynamic boot once belief, valuation, compute and
+ * opening marks. Called at a run's start once belief, valuation, compute and
  * Consensus are quoting, so every mark exists. The predecessor's two archived
  * reports go on the wire first and the memo last, so the memo is the newest item
  * and leads Edition 1; the archived items are dated Archive, not by edition.
@@ -1769,18 +1754,14 @@ function _dealOpeningHand() {
 // A new run
 // ---------------------------------------------------------------------------
 
-/** Dynamic is the preset at index 5 and above; the rest are Classic. */
-export function isDynamicPreset(index) { return index >= 5; }
-
 /**
- * Initialize every module singleton the run touches, for a run on `seed` under
- * `preset` (rounds, valuation, belief, the portfolio,
+ * Initialize every module singleton the run touches, for a run on `seed`
+ * (rounds, valuation, belief, the portfolio,
  * factions, traits, regulations, lobbying, impact, Act III, the bridge's and the
  * room's rotations among them), so a run never depends on the process's history.
  */
-function _resetRun(preset, seed) {
+function _resetRun(seed) {
     run.seed = seed >>> 0;
-    run.preset = preset;
     run.gameOver = false;
     run.pendingEpilogue = null;
     run.almanacRecord = null;
@@ -1808,15 +1789,14 @@ function _resetRun(preset, seed) {
     resetValuation();
     resetRounds();
     // The bridge's per-run latches (variant rotation, the tip throttle, the capex
-    // latch) and the room's per-leader rotation: pure module state, cleared for
-    // Classic too, so same-seed playback never
-    // depends on process history.
+    // latch) and the room's per-leader rotation: pure module state, cleared on
+    // every run, so same-seed playback never depends on process history.
     resetRaceBridge();
     resetRoomRotation();
     resetEventImpulses();
     resetCounts();           // the interruption counters are run-scoped
-    sim.reset(preset, run.seed);
-    resetPortfolio();        // obligations too: Classic starts on cash; Dynamic deals the hand
+    sim.reset(run.seed);
+    resetPortfolio();        // obligations too: the run starts on cash, then newRun deals the hand
     resetOpening();
     resetImpactState();
     sim.prepopulate();
@@ -1830,45 +1810,33 @@ function _resetRun(preset, seed) {
 
 /**
  * Begin a new run: `seed` is its run seed (the shell draws it with randomSeed(),
- * the one ambient draw; a headless run names it), `preset` its mode. In Dynamic
- * the run seed is the race's, and `hand` deals the inherited desk (the bystander starts on cash). The journal starts empty.
+ * the one ambient draw; a headless run names it) and the race's, and `hand` deals
+ * the inherited desk (the bystander starts on cash). The journal starts empty.
  */
-export function newRun({ preset, seed, hand = true }) {
-    _resetRun(preset, seed);
-    run.hand = !!hand && isDynamicPreset(preset);
-    if (isDynamicPreset(preset)) {
-        run.engine = new EventEngine(run.seed);
-        // Faction state lives in faction-standing.js; attach by reference so events can read it
-        run.engine.world.factions = factions;
-        run.race = createRaceState(run.seed);
-        // Attach the race by reference for the non-popup raceEffects chokepoint (P6-2).
-        run.engine.race = run.race;
-        resetCoupling();
-        resetLedger();
-        initConsensus(run.race);
-        initComputeMarket(run.race, run.engine.world.geopolitical);
-        // Market belief B + belief-backed quoters + player/firm belief (phase 4).
-        initBelief(run.race);
-        initValuation(run.race);
-        initRounds(run.race);
-        // chinaTrue intel reliability stream (P7-3): its own module-local RNG,
-        // seeded OUTSIDE race.streams so intel beats cannot perturb the race.
-        initIntel(run.race);
-        _wireBeliefQuoters();
-        refreshBinaryQuotes(run.race);
-        refreshComputeQuotes(run.race, run.engine.world.geopolitical);
-        if (hand) _dealOpeningHand();
-    } else {
-        run.engine = null;
-        run.race = null;
-        deactivateConsensus();
-        deactivateComputeMarket();
-        deactivateBelief();
-        deactivateIntel();
-        deactivateCoupling();
-        deactivateLedger();
-        _unwireBeliefQuoters();
-    }
+export function newRun({ seed, hand = true }) {
+    _resetRun(seed);
+    run.hand = !!hand;
+    run.engine = new EventEngine(run.seed);
+    // Faction state lives in faction-standing.js; attach by reference so events can read it
+    run.engine.world.factions = factions;
+    run.race = createRaceState(run.seed);
+    // Attach the race by reference for the non-popup raceEffects chokepoint (P6-2).
+    run.engine.race = run.race;
+    resetCoupling();
+    resetLedger();
+    initConsensus(run.race);
+    initComputeMarket(run.race, run.engine.world.geopolitical);
+    // Market belief B + belief-backed quoters + player/firm belief (phase 4).
+    initBelief(run.race);
+    initValuation(run.race);
+    initRounds(run.race);
+    // chinaTrue intel reliability stream (P7-3): its own module-local RNG,
+    // seeded OUTSIDE race.streams so intel beats cannot perturb the race.
+    initIntel(run.race);
+    _wireBeliefQuoters();
+    refreshBinaryQuotes(run.race);
+    refreshComputeQuotes(run.race, run.engine.world.geopolitical);
+    if (hand) _dealOpeningHand();
     run.sink.newRun();
 }
 
@@ -1882,9 +1850,9 @@ export function position() {
     return { day: sim.day, substeps: run.dayOpen ? sim.substepsDone : 0 };
 }
 
-/** The journal's header: the rules a journal replays under, the seed, the preset. */
+/** The journal's header: the rules a journal replays under, the seed, the hand. */
 export function journalHeader() {
-    return { v: RULES_VERSION, seed: run.seed, preset: run.preset, hand: run.hand };
+    return { v: RULES_VERSION, seed: run.seed, hand: run.hand };
 }
 
 /**
@@ -1982,7 +1950,7 @@ function _afterClose() {
 export function debugFireEvent(id) {
     const ev = getEventById(id);
     if (!ev) { console.error(`No event with id "${id}"`); return null; }
-    if (!run.engine) { console.error('No event engine (not in Dynamic mode)'); return null; }
+    if (!run.engine) { console.error('No event engine (no run yet)'); return null; }
     const result = run.engine._fireEvent(ev, sim, sim.day, 0, 0);
     if (result.queued) { _queuePopup(result.event); _processPopupQueue(); }
     return result;

@@ -254,21 +254,6 @@ export function resetBelief(race) {
     initBelief(race);
 }
 
-/** Classic mode: no belief. Clears everything and marks inactive. */
-export function deactivateBelief() {
-    belief.active = false;
-    belief.day = 0;
-    belief.rungs = {};
-    belief.alignment = 0;
-    belief.processed = null;
-    belief.causes = [];
-    belief.rng = null;
-    belief.player = null;
-    belief.copier = null;
-    belief.record = null;
-    _version++; _cache = null;
-}
-
 // ---- The pool ------------------------------
 
 /** The day's readers, lazily: the rule's summary and eta, then per rung the
@@ -1067,12 +1052,12 @@ function _effective() {
 }
 
 /** A copy of the player's effective curves, the ones the editor draws (null
- *  outside Dynamic). */
+ *  before the first run). */
 export function draftCurves() {
     return belief.player ? _copyCurves(_effective()) : null;
 }
 
-/** The standing policy per rung, 'follow' or 'carry' (null outside Dynamic). */
+/** The standing policy per rung, 'follow' or 'carry' (null before the first run). */
 export function draftPolicy() {
     const P = belief.player;
     return P ? { ...P.policy } : null;
@@ -1202,7 +1187,7 @@ const _copyCarried = (src) => {
 };
 
 /** The draft's whole state, copied: { policy: {R: 'follow'|'carry'}, carried:
- *  {R: {m, w, q} | null} } (null outside Dynamic). */
+ *  {R: {m, w, q} | null} } (null before the first run). */
 export function draftState() {
     const P = belief.player;
     return P ? { policy: { ...P.policy }, carried: _copyCarried(P.carried) } : null;
@@ -1582,7 +1567,7 @@ export function marketPilled() {
     return 100 * binaryProb(4, Math.min(belief.day + F_HORIZON, SUPPORT[4]));
 }
 
-/** Read F off the race (0 outside Dynamic). */
+/** Read F off the race (0 before the first run). */
 export function firmBelief(race) {
     return race && typeof race.F === 'number' ? race.F : F_MIN;
 }

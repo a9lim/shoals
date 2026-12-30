@@ -46,17 +46,14 @@ export const ledger = { entries: [], frozen: false, active: false };
 /** In-place reset (singleton-reset convention; Dynamic-mode init/reset). */
 export function resetLedger() { ledger.entries = []; ledger.frozen = false; ledger.active = true; }
 
-/** Classic / no-race: ledger inert. */
-export function deactivateLedger() { ledger.entries = []; ledger.frozen = false; ledger.active = false; }
-
 /** Seal the ledger at the resolution latch -- before terminal marking. After
  *  this, appendLedger is a no-op; the complicity record is final. */
 export function freezeLedger() { ledger.frozen = true; }
 
 /**
  * THE player->race mutation gate, exported so every player
- * channel shares ONE predicate rather than re-deriving it. False in Classic /
- * no-race (inactive) and after the terminal latch (frozen): a player act past
+ * channel shares ONE predicate rather than re-deriving it. False before the
+ * first run (inactive) and after the terminal latch (frozen): a player act past
  * either boundary does nothing MECHANICAL -- narrative still fires, by design.
  * `applyRaceEffects` gates on this, and so does the insider channel's leak verb
  * (the evidence machinery round's `raceLeak`), so a leak after the latch is inert
@@ -118,7 +115,7 @@ export function ledgerComputeEquiv(cAmount) {
 export function applyRaceEffects(race, effects, source, day) {
     if (!race || !Array.isArray(effects)) return [];
     // Freeze is a MUTATION gate, not merely an append gate:
-    // post-resolution (frozen) and in Classic / no-race (inactive), player channels
+    // post-resolution (frozen) and before the first run (inactive), player channels
     // are INERT -- check BEFORE touching any dial. Mutating S/heat/playerS and only
     // then dropping the row would leave a race mutation with no ledger record, which
     // is exactly the corruption freeze exists to prevent. Full no-op here.

@@ -9,7 +9,7 @@
    seats the book at day 0's opening marks, records the
    obligation, places the working order and solves cash
    so that equity, net of the obligation, is exactly
-   INITIAL_CAPITAL. Classic starts on cash.
+   INITIAL_CAPITAL. A bystander's run starts on cash.
 
    DOM-free: main.js deals the hand at boot and posts the
    memo and the archived reports to the wire; the
@@ -117,14 +117,14 @@ export function drawFixture(seed) {
 
 let _dealt = null;
 
-/** The fixture this run was dealt (null in Classic). Read by the almanac and the
+/** The fixture this run was dealt (null on cash). Read by the almanac and the
  *  Meridian page (the memo, the predecessor's `left` line). */
 export function dealtFixture() { return _dealt; }
 
-/** Clear the dealt hand (every reset; Classic stays on cash). */
+/** Clear the dealt hand (every reset; a bystander stays on cash). */
 export function resetOpening() { _dealt = null; }
 
-/** Draw the hand for `seed` and take it over (Dynamic boot). */
+/** Draw the hand for `seed` and take it over (a run's start). */
 export function dealOpeningHand(seed, expiries) {
     const fixture = drawFixture(seed);
     takeover(fixture, expiries);

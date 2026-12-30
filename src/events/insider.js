@@ -62,8 +62,7 @@ export const INSIDER_EVENTS = [
                 // LEAK COUPLING (evidence machinery round): the declarative field
                 // main.js's raceEffects chokepoint reads, resolving the popup's
                 // `_tipIncidentId`. Two effects, one route, one gate (the same
-                // frozen/inactive gate as raceEffects -- inert post-latch and in
-                // Classic): the leaked incident becomes detectable UNCONDITIONALLY on a
+                // frozen/inactive gate as raceEffects -- inert post-latch): the leaked incident becomes detectable UNCONDITIONALLY on a
                 // 4d clock, and `B` takes the detection-class fold NOW, under the
                 // detection's own id -- so the total belief move is identical leaked or
                 // unleaked. You buy timing and public pressure, never extra belief mass.
